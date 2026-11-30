@@ -24,11 +24,14 @@ export default async function handler(req, res) {
         ...(options.headers || {})
       }
     });
-    return r.json();
+    const text = await r.text();
+    let data = null;
+    try { data = text ? JSON.parse(text) : null; } catch (e) { data = text; }
+    return { ok: r.ok, status: r.status, data };
   }
 
-  const pages = await sbFetch(`saas_pages?slug=eq.${encodeURIComponent(slug || '')}&select=*`);
-  const page = Array.isArray(pages) ? pages[0] : null;
+  const pageRes = await sbFetch(`saas_pages?slug=eq.${encodeURIComponent(slug || '')}&select=*`);
+  const page = Array.isArray(pageRes.data) ? pageRes.data[0] : null;
 
   if (!page) {
     return res.status(404).send('<h2 style="font-family:sans-serif;text-align:center;margin-top:50px;">404 - Page Not Found</h2>');
@@ -41,12 +44,13 @@ export default async function handler(req, res) {
   // Page View Tracker
   if (action === 'track_view' && req.method === 'POST') {
     const { ad_name } = req.body || {};
+    const uniqueViewId = -Math.floor(Date.now() + Math.random() * 100000);
     await sbFetch('saas_requests', {
       method: 'POST',
       body: JSON.stringify([{
         page_slug: slug,
         ad_name: (ad_name || 'Direct').slice(0, 40),
-        user_telegram_id: 0,
+        user_telegram_id: uniqueViewId,
         user_full_name: '__VIEW__',
         user_username: 'PageView'
       }])
@@ -54,7 +58,7 @@ export default async function handler(req, res) {
     return res.status(200).json({ ok: true });
   }
 
-  // Telegram Join Request Webhook
+  // Telegram Join Request Webhook (Strict Deduplication + Meta CAPI Protection)
   if (webhook === '1' && req.method === 'POST') {
     const update = req.body;
     if (update && update.chat_join_request) {
@@ -63,8 +67,10 @@ export default async function handler(req, res) {
       const rawName = joinReq.invite_link?.name || 'Direct';
       const adName = rawName.startsWith('AD:') ? rawName.replace('AD:', '') : rawName;
 
-      await sbFetch('saas_requests', {
+      // 1. Insert in Supabase first; if user already exists, block Meta CAPI
+      const insertRes = await sbFetch('saas_requests', {
         method: 'POST',
+        headers: { 'Prefer': 'return=minimal' },
         body: JSON.stringify([{
           page_slug: slug,
           ad_name: adName,
@@ -74,6 +80,11 @@ export default async function handler(req, res) {
         }])
       });
 
+      if (!insertRes.ok) {
+        return res.status(200).json({ ok: true, duplicate: true });
+      }
+
+      // 2. Fire Meta CAPI only once per unique user
       try {
         await fetch(`https://graph.facebook.com/v19.0/${page.pixel_id}/events?access_token=${page.capi_token}`, {
           method: 'POST',
@@ -82,6 +93,7 @@ export default async function handler(req, res) {
             data: [{
               event_name: 'Lead',
               event_time: Math.floor(Date.now() / 1000),
+              event_id: `lead_${slug}_${user.id}`,
               action_source: 'website',
               user_data: { external_id: [String(user.id)] },
               custom_data: { ad_name: adName, channel: page.channel_title }
