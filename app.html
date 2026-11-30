@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>REJIYAXCLICK — Telegram Landing Pages</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  :root {
+    --bg: #f4f6fb; --card: #ffffff; --text: #111827; --muted: #6b7280;
+    --primary: #6366f1; --grad: linear-gradient(135deg, #6366f1 0%, #06b6d4 100%); --border: #e5e7eb;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+  body { background: var(--bg); color: var(--text); padding-bottom: 85px; -webkit-tap-highlight-color: transparent; }
+  .topbar { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; background: var(--card); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 50; }
+  .user-info { display: flex; align-items: center; gap: 10px; }
+  .avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--grad); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; overflow: hidden; }
+  .avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .uname { font-size: 14px; font-weight: 700; }
+  .uid { font-size: 11px; color: var(--muted); }
+  .bal-pill { background: #eef2ff; border: 1px solid #c7d2fe; padding: 6px 12px; border-radius: 999px; display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 13px; color: #3730a3; cursor: pointer; }
+  .bal-icon { background: #4f46e5; color: #fff; width: 18px; height: 18px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; }
+  .container { padding: 16px; max-width: 480px; margin: 0 auto; }
+  .tab-section { display: none; }
+  .tab-section.active { display: block; }
+  .hero-card { background: linear-gradient(145deg, #ffffff 0%, #eef2ff 60%, #e0f2fe 100%); border-radius: 20px; padding: 20px; border: 1px solid #e0e7ff; box-shadow: 0 8px 24px rgba(99, 102, 241, 0.08); margin-bottom: 18px; }
+  .badge { display: inline-block; background: #ede9fe; color: #6d28d9; font-size: 10px; font-weight: 800; padding: 5px 10px; border-radius: 999px; letter-spacing: 0.5px; margin-bottom: 10px; }
+  .hero-card h1 { font-size: 26px; font-weight: 800; line-height: 1.15; margin-bottom: 8px; }
+  .hero-card h1 span { background: var(--grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .hero-card p { font-size: 13px; color: var(--muted); line-height: 1.45; margin-bottom: 16px; }
+  .btn-row { display: grid; grid-template-columns: 1.2fr 1fr; gap: 10px; margin-bottom: 16px; }
+  .btn-primary { background: var(--grad); color: #fff; border: none; padding: 12px; border-radius: 12px; font-weight: 700; font-size: 14px; cursor: pointer; box-shadow: 0 4px 12px rgba(99,102,241,0.3); }
+  .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); padding: 12px; border-radius: 12px; font-weight: 700; font-size: 14px; cursor: pointer; }
+  .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .stat-box { background: rgba(255,255,255,0.85); border-radius: 14px; padding: 12px 8px; text-align: center; border: 1px solid #f1f5f9; }
+  .stat-num { font-size: 18px; font-weight: 800; }
+  .stat-lbl { font-size: 10px; font-weight: 700; color: var(--muted); margin-top: 2px; }
+  .sec-title { display: flex; justify-content: space-between; align-items: center; margin: 18px 0 10px; }
+  .sec-title h2 { font-size: 16px; font-weight: 800; }
+  .sec-title span { font-size: 11px; font-weight: 700; color: var(--muted); }
+  .designs-scroll { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 8px; scrollbar-width: none; }
+  .designs-scroll::-webkit-scrollbar { display: none; }
+  .design-card { min-width: 135px; background: var(--card); border-radius: 16px; padding: 8px; border: 2px solid transparent; box-shadow: 0 2px 8px rgba(0,0,0,0.04); cursor: pointer; text-align: center; }
+  .design-preview { height: 150px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 10px; color: #fff; font-size: 11px; font-weight: 700; margin-bottom: 8px; }
+  .design-name { font-size: 12px; font-weight: 700; }
+  .card { background: var(--card); border-radius: 16px; padding: 14px; border: 1px solid var(--border); margin-bottom: 10px; }
+  .step-item { display: flex; align-items: center; gap: 12px; }
+  .step-icon { width: 38px; height: 38px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+  .price-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #f3f4f6; }
+  .price-row:last-child { border-bottom: none; }
+  .price-val { font-weight: 800; font-size: 15px; }
+  .form-group { margin-bottom: 12px; }
+  .form-group label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 5px; color: #374151; }
+  .form-group input, .form-group select { width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid var(--border); font-size: 13px; background: #f9fafb; outline: none; }
+  .qr-box { text-align: center; padding: 16px; background: #fff; border-radius: 18px; border: 1px solid var(--border); }
+  .qr-box img { width: 220px; height: 220px; border-radius: 14px; border: 1px solid #e5e7eb; margin: 12px 0; }
+  .upi-copy { background: #f3f4f6; padding: 10px 14px; border-radius: 10px; font-weight: 700; font-size: 13px; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; margin-bottom: 12px; }
+  .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--card); border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(5, 1fr); padding: 8px 4px; z-index: 100; }
+  .nav-item { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11px; font-weight: 600; color: var(--muted); cursor: pointer; }
+  .nav-item.active { color: #4f46e5; font-weight: 700; }
+  .nav-icon { font-size: 18px; }
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="user-info">
+      <div class="avatar" id="userAvatar">R</div>
+      <div><div class="uname" id="userName">REJIYA USER</div><div class="uid" id="userHandle">@rejiyaxclick</div></div>
+    </div>
+    <div class="bal-pill" onclick="switchTab('wallet')"><span class="bal-icon">₹</span><span id="topBalance">0</span></div>
+  </div>
+
+  <div class="container">
+    <div id="tab-home" class="tab-section active">
+      <div class="hero-card">
+        <div class="badge">✨ TELEGRAM LANDING PAGES</div>
+        <h1>Launch your page <span>in 60 seconds</span></h1>
+        <p>Pick a design, paste your bot & pixel — get a tracked page with 0 fake clicks. Only real joins count.</p>
+        <div class="btn-row">
+          <button class="btn-primary" onclick="switchTab('create')">🚀 Create page</button>
+          <button class="btn-outline" onclick="switchTab('wallet')">💳 Add funds</button>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-box"><div class="stat-num" id="statPages">0</div><div class="stat-lbl">MY PAGES</div></div>
+          <div class="stat-box"><div class="stat-num" id="statLive">0</div><div class="stat-lbl">LIVE</div></div>
+          <div class="stat-box"><div class="stat-num" id="statJoins">0</div><div class="stat-lbl">JOINS TODAY</div></div>
+        </div>
+      </div>
+
+      <div class="sec-title"><h2>Pick a design</h2><span>8 PREMIUM TEMPLATES</span></div>
+      <div class="designs-scroll" id="homeDesigns"></div>
+
+      <div class="sec-title"><h2>How it works</h2><span>ZERO FAKE CLICKS</span></div>
+      <div class="card step-item"><div class="step-icon" style="background:#eef2ff;color:#4f46e5;">🎨</div><div><div style="font-weight:700;font-size:13px;">1 · Pick a design</div><div style="font-size:12px;color:var(--muted);">Photo, channel name and your bot</div></div></div>
+      <div class="card step-item"><div class="step-icon" style="background:#fce7f3;color:#db2777;">🔗</div><div><div style="font-weight:700;font-size:13px;">2 · Personal invite link</div><div style="font-size:12px;color:var(--muted);">Every visitor gets their own single-use link</div></div></div>
+      <div class="card step-item"><div class="step-icon" style="background:#dcfce7;color:#16a34a;">🛡️</div><div><div style="font-weight:700;font-size:13px;">3 · Real joins only</div><div style="font-size:12px;color:var(--muted);">Subscribe goes to Meta only when they join</div></div></div>
+
+      <div class="sec-title"><h2>Pricing</h2><span>FROM WALLET</span></div>
+      <div class="card">
+        <div class="price-row"><div><div style="font-weight:700;font-size:14px;">⚡ 15 Days Plan</div><div style="font-size:11px;color:var(--muted);">Full 0-Fake-Click + Meta CAPI</div></div><div class="price-val">₹1,500</div></div>
+        <div class="price-row"><div><div style="font-weight:700;font-size:14px;">🚀 30 Days Plan</div><div style="font-size:11px;color:var(--muted);">Best value · 30 days validity</div></div><div class="price-val" style="color:#4f46e5;">₹2,000</div></div>
+        <div class="price-row"><div><div style="font-weight:700;font-size:14px;">🎨 Change Design / Link</div><div style="font-size:11px;color:var(--muted);">Unlimited edits anytime</div></div><div class="price-val" style="color:#16a34a;">₹0</div></div>
+      </div>
+    </div>
+
+    <div id="tab-pages" class="tab-section">
+      <div class="sec-title"><h2>Your Pages</h2><span onclick="switchTab('create')" style="color:#4f46e5;cursor:pointer;">+ New Page</span></div>
+      <div id="pagesList">
+        <div class="card" style="text-align:center;padding:30px 16px;">
+          <div style="font-size:28px;margin-bottom:8px;">📄</div>
+          <div style="font-weight:700;font-size:14px;">No pages yet</div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:14px;">Create your first 0-Fake-Click landing page</div>
+          <button class="btn-primary" onclick="switchTab('create')">Create Page Now</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-create" class="tab-section">
+      <div class="sec-title"><h2>Create Landing Page</h2><span>REJIYAXCLICK</span></div>
+      <div class="card">
+        <div class="form-group"><label>Select Plan</label><select id="planSelect"><option value="1500">15 Days Plan — ₹1,500</option><option value="2000" selected>30 Days Plan — ₹2,000</option></select></div>
+        <div class="form-group"><label>Choose Design Theme</label><select id="themeSelect"><option value="modern-red">Modern Red</option><option value="cyberpunk">Cyberpunk Neon</option><option value="gold-emerald">Gold & Emerald</option><option value="glass">Glassmorphism</option><option value="cosmic">Cosmic Dark</option><option value="pastel">Study Desk (Light)</option><option value="earthy">Earthy Pro</option><option value="abstract">Abstract Art</option></select></div>
+        <div class="form-group"><label>Telegram Bot Token (from @BotFather)</label><input type="text" id="inBotToken" placeholder="123456789:AAH..."></div>
+        <div class="form-group"><label>Channel ID (e.g. -1001234567890)</label><input type="text" id="inChannelId" placeholder="-100..."></div>
+        <div class="form-group"><label>Meta Pixel ID</label><input type="text" id="inPixelId" placeholder="987654321012345"></div>
+        <div class="form-group"><label>Meta Conversions API (CAPI) Token</label><input type="text" id="inCapiToken" placeholder="EAABsbCS..."></div>
+        <button class="btn-primary" style="width:100%;margin-top:6px;" onclick="createLandingPage()">🚀 Launch Page</button>
+        <p style="font-size:11px;color:var(--muted);text-align:center;margin-top:10px;">Every created page automatically includes <b>@rejiyaxclickbot</b> footer link.</p>
+      </div>
+    </div>
+
+    <div id="tab-wallet" class="tab-section">
+      <div class="sec-title"><h2>Wallet & Add Funds</h2><span>INSTANT UPI</span></div>
+      <div class="qr-box">
+        <div style="font-size:12px;color:var(--muted);font-weight:700;">AVAILABLE BALANCE</div>
+        <div style="font-size:32px;font-weight:800;color:#4f46e5;margin:4px 0;">₹<span id="walletBalBig">0</span></div>
+        <img src="https://i.ibb.co/BVjxk9Cy/Screenshot-2026-11-30-13-53-46-27-4bf0d34070ccf80a44de319ccdcd0b93.jpg" alt="UPI QR">
+        <div><div class="upi-copy" onclick="copyUPI()"><span>📲 reiyaxfae@slc</span><span style="color:#4f46e5;font-size:11px;">COPY</span></div></div>
+        <p style="font-size:12px;color:var(--muted);line-height:1.4;margin-bottom:12px;">1. Scan QR or pay <b>₹1,500</b> (15 Days) / <b>₹2,000</b> (30 Days)<br>2. Send payment screenshot directly in <b>@rejiyaxclickbot</b> chat to add balance!</p>
+        <button class="btn-primary" style="width:100%;" onclick="closeToBot()">📸 Send Screenshot in Bot</button>
+      </div>
+    </div>
+
+    <div id="tab-me" class="tab-section">
+      <div class="sec-title"><h2>Account Profile</h2><span>REJIYAXCLICK</span></div>
+      <div class="card">
+        <div class="price-row"><span style="color:var(--muted);font-size:13px;">Name</span><b id="meName">-</b></div>
+        <div class="price-row"><span style="color:var(--muted);font-size:13px;">Telegram ID</span><b id="meId">-</b></div>
+        <div class="price-row"><span style="color:var(--muted);font-size:13px;">Official Bot</span><b>@rejiyaxclickbot</b></div>
+        <div class="price-row"><span style="color:var(--muted);font-size:13px;">Status</span><b style="color:#16a34a;">Active ●</b></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <div class="nav-item active" onclick="switchTab('home')"><span class="nav-icon">🏠</span>Home</div>
+    <div class="nav-item" onclick="switchTab('pages')"><span class="nav-icon">📑</span>Pages</div>
+    <div class="nav-item" onclick="switchTab('create')"><span class="nav-icon">🚀</span>Create</div>
+    <div class="nav-item" onclick="switchTab('wallet')"><span class="nav-icon">💳</span>Wallet</div>
+    <div class="nav-item" onclick="switchTab('me')"><span class="nav-icon">👤</span>Me</div>
+  </div>
+
+<script>
+  const SUPABASE_URL = "https://hkpcjqakjyaxfvlkaaav.supabase.co";
+  const SUPABASE_ANON_KEY = "Sb_publishable_56r2SD-BsOihdS0pAzZHCg_YV2YYPbm";
+  const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  const tg = window.Telegram?.WebApp;
+  if (tg) { tg.ready(); tg.expand(); }
+  const tgUser = tg?.initDataUnsafe?.user || { id: 6717600694, first_name: "KING REJIYA", username: "rejiyaxclick" };
+  let currentBalance = 0;
+
+  const themes = [
+    { id: "pastel", name: "Study Desk", bg: "linear-gradient(135deg,#f8fafc,#e2e8f0)", color: "#0f172a" },
+    { id: "cyberpunk", name: "Royal Violet", bg: "linear-gradient(135deg,#1e1b4b,#4c1d95)", color: "#fff" },
+    { id: "gold-emerald", name: "Emerald Night", bg: "linear-gradient(135deg,#064e3b,#065f46)", color: "#fff" },
+    { id: "modern-red", name: "Crimson Pro", bg: "linear-gradient(135deg,#7f1d1d,#dc2626)", color: "#fff" },
+    { id: "cosmic", name: "Cosmic Dark", bg: "linear-gradient(135deg,#090d16,#1e293b)", color: "#fff" }
+  ];
+  const carousel = document.getElementById("homeDesigns");
+  themes.forEach(t => {
+    carousel.innerHTML += `<div class="design-card" onclick="selectDesign('${t.id}')"><div class="design-preview" style="background:${t.bg};color:${t.color};"><div style="width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,0.2);margin-bottom:8px;"></div><div>CHANNEL</div><div style="margin-top:8px;padding:4px 8px;border-radius:6px;background:#10b981;color:#fff;font-size:9px;">JOIN NOW</div></div><div class="design-name">${t.name}</div></div>`;
+  });
+
+  function selectDesign(id) { document.getElementById("themeSelect").value = id; switchTab("create"); }
+  function switchTab(tabName) {
+    document.querySelectorAll(".tab-section").forEach(el => el.classList.remove("active"));
+    document.getElementById("tab-" + tabName).classList.add("active");
+    document.querySelectorAll(".nav-item").forEach(el => el.classList.remove("active"));
+    const idx = ["home","pages","create","wallet","me"].indexOf(tabName);
+    if (idx >= 0) document.querySelectorAll(".nav-item")[idx].classList.add("active");
+  }
+  function copyUPI() { navigator.clipboard.writeText("reiyaxfae@slc"); alert("✅ UPI ID Copied: reiyaxfae@slc"); }
+  function closeToBot() { if (tg) tg.close(); else window.location.href = "https://t.me/rejiyaxclickbot"; }
+
+  async function initUser() {
+    document.getElementById("userName").innerText = tgUser.first_name || "User";
+    document.getElementById("userHandle").innerText = tgUser.username ? "@" + tgUser.username : "@id" + tgUser.id;
+    document.getElementById("meName").innerText = tgUser.first_name || "User";
+    document.getElementById("meId").innerText = tgUser.id;
+    if (tgUser.photo_url) document.getElementById("userAvatar").innerHTML = `<img src="${tgUser.photo_url}">`;
+    else document.getElementById("userAvatar").innerText = (tgUser.first_name || "R")[0].toUpperCase();
+
+    const { data } = await sb.from("bot_users").select("*").eq("telegram_id", tgUser.id).single();
+    if (data) {
+      currentBalance = Number(data.wallet_balance || 0);
+      document.getElementById("topBalance").innerText = currentBalance;
+      document.getElementById("walletBalBig").innerText = currentBalance;
+      document.getElementById("statPages").innerText = data.total_pages || 0;
+      document.getElementById("statLive").innerText = data.total_pages || 0;
+    }
+  }
+
+  async function createLandingPage() {
+    const cost = Number(document.getElementById("planSelect").value);
+    const botToken = document.getElementById("inBotToken").value.trim();
+    const channelId = document.getElementById("inChannelId").value.trim();
+    const pixelId = document.getElementById("inPixelId").value.trim();
+    if (!botToken || !channelId || !pixelId) { alert("⚠️ Please fill Bot Token, Channel ID, and Meta Pixel ID!"); return; }
+    if (currentBalance < cost) { alert(`❌ Insufficient Balance! You need ₹${cost}. Please add funds in Wallet.`); switchTab("wallet"); return; }
+
+    const newBal = currentBalance - cost;
+    await sb.from("bot_users").update({ wallet_balance: newBal }).eq("telegram_id", tgUser.id);
+    currentBalance = newBal;
+    document.getElementById("topBalance").innerText = currentBalance;
+    document.getElementById("walletBalBig").innerText = currentBalance;
+    alert("✅ Balance verified! Generating your 0-Fake-Click page...");
+  }
+  initUser();
+</script>
+</body>
+</html>
