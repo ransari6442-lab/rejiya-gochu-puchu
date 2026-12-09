@@ -58,7 +58,7 @@ export default async function handler(req, res) {
     return res.status(200).json({ ok: true });
   }
 
-  // Telegram Join Request Webhook (Deduplication + Full Meta CAPI Attribution)
+  // Telegram Join Request Webhook (Deduplication + Meta CAPI Subscribe & Lead)
   if (webhook === '1' && req.method === 'POST') {
     const update = req.body;
     if (update && update.chat_join_request) {
@@ -66,12 +66,10 @@ export default async function handler(req, res) {
       const user = joinReq.from;
       const rawName = joinReq.invite_link?.name || 'Direct';
 
-      // Extract click tracking key if encoded in link name: AD:adName|clkKey
       const cleanRaw = rawName.startsWith('AD:') ? rawName.slice(3) : rawName;
       const [adNamePart, clkKey] = cleanRaw.split('|');
       const adName = adNamePart || 'Direct';
 
-      // Retrieve stored fbp, fbc, ip, ua from temporary click log row if available
       let clickMeta = {};
       if (clkKey) {
         const clkRes = await sbFetch(`saas_requests?page_slug=eq.${encodeURIComponent(slug)}&user_username=eq.${encodeURIComponent('CLK:' + clkKey)}&select=user_full_name&limit=1`);
@@ -97,7 +95,7 @@ export default async function handler(req, res) {
         return res.status(200).json({ ok: true, duplicate: true });
       }
 
-      // 2. Fire Meta CAPI with fbp, fbc, IP, User-Agent & event_source_url
+      // 2. Fire Meta CAPI (Subscribe + Lead) with fbp, fbc, IP, User-Agent
       if (page.pixel_id && page.capi_token) {
         const userData = {
           external_id: [String(user.id)]
@@ -107,20 +105,34 @@ export default async function handler(req, res) {
         if (clickMeta.ip) userData.client_ip_address = clickMeta.ip;
         if (clickMeta.ua) userData.client_user_agent = clickMeta.ua;
 
+        const nowSec = Math.floor(Date.now() / 1000);
+        const sourceUrl = clickMeta.url || `https://${req.headers.host}/p/${slug}`;
+
         try {
           await fetch(`https://graph.facebook.com/v19.0/${page.pixel_id.trim()}/events?access_token=${page.capi_token.trim()}`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
-              data: [{
-                event_name: 'Lead',
-                event_time: Math.floor(Date.now() / 1000),
-                event_id: `lead_${slug}_${user.id}`,
-                action_source: 'website',
-                event_source_url: clickMeta.url || `https://${req.headers.host}/p/${slug}`,
-                user_data: userData,
-                custom_data: { ad_name: adName, channel: page.channel_title }
-              }]
+              data: [
+                {
+                  event_name: 'Subscribe',
+                  event_time: nowSec,
+                  event_id: `sub_${slug}_${user.id}`,
+                  action_source: 'website',
+                  event_source_url: sourceUrl,
+                  user_data: userData,
+                  custom_data: { value: 0.00, currency: 'INR', ad_name: adName, channel: page.channel_title }
+                },
+                {
+                  event_name: 'Lead',
+                  event_time: nowSec,
+                  event_id: `lead_${slug}_${user.id}`,
+                  action_source: 'website',
+                  event_source_url: sourceUrl,
+                  user_data: userData,
+                  custom_data: { ad_name: adName, channel: page.channel_title }
+                }
+              ]
             })
           });
         } catch (e) {}
@@ -137,7 +149,6 @@ export default async function handler(req, res) {
     const clientIp = (req.headers['x-forwarded-for'] || '').split(',')[0].trim();
     const clientUa = req.headers['user-agent'] || '';
 
-    // Save click telemetry in saas_requests using a unique negative ID so member count stays clean
     const tempClickId = -Math.floor(Date.now() + Math.random() * 900000);
     await sbFetch('saas_requests', {
       method: 'POST',
