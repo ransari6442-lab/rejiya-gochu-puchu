@@ -58,7 +58,7 @@ export default async function handler(req, res) {
     return res.status(200).json({ ok: true });
   }
 
-  // Telegram Join Request Webhook (Deduplication + Meta CAPI Subscribe & Lead)
+  // Telegram Join Request Webhook (Only Real Members + Meta CAPI Subscribe & Lead)
   if (webhook === '1' && req.method === 'POST') {
     const update = req.body;
     if (update && update.chat_join_request) {
@@ -67,18 +67,9 @@ export default async function handler(req, res) {
       const rawName = joinReq.invite_link?.name || 'Direct';
 
       const cleanRaw = rawName.startsWith('AD:') ? rawName.slice(3) : rawName;
-      const [adNamePart, clkKey] = cleanRaw.split('|');
-      const adName = adNamePart || 'Direct';
+      const adName = cleanRaw.split('|')[0] || 'Direct';
 
-      let clickMeta = {};
-      if (clkKey) {
-        const clkRes = await sbFetch(`saas_requests?page_slug=eq.${encodeURIComponent(slug)}&user_username=eq.${encodeURIComponent('CLK:' + clkKey)}&select=user_full_name&limit=1`);
-        if (Array.isArray(clkRes.data) && clkRes.data[0]?.user_full_name) {
-          try { clickMeta = JSON.parse(clkRes.data[0].user_full_name); } catch (e) {}
-        }
-      }
-
-      // 1. Insert real member in Supabase; if duplicate user_telegram_id, stop CAPI
+      // Insert ONLY real Telegram join request into saas_requests
       const insertRes = await sbFetch('saas_requests', {
         method: 'POST',
         headers: { 'Prefer': 'return=minimal' },
@@ -95,18 +86,11 @@ export default async function handler(req, res) {
         return res.status(200).json({ ok: true, duplicate: true });
       }
 
-      // 2. Fire Meta CAPI (Subscribe + Lead) with fbp, fbc, IP, User-Agent
+      // Fire Meta CAPI (Subscribe + Lead)
       if (page.pixel_id && page.capi_token) {
-        const userData = {
-          external_id: [String(user.id)]
-        };
-        if (clickMeta.fbp) userData.fbp = clickMeta.fbp;
-        if (clickMeta.fbc) userData.fbc = clickMeta.fbc;
-        if (clickMeta.ip) userData.client_ip_address = clickMeta.ip;
-        if (clickMeta.ua) userData.client_user_agent = clickMeta.ua;
-
         const nowSec = Math.floor(Date.now() / 1000);
-        const sourceUrl = clickMeta.url || `https://${req.headers.host}/p/${slug}`;
+        const sourceUrl = `https://${req.headers.host}/p/${slug}`;
+        const userData = { external_id: [String(user.id)] };
 
         try {
           await fetch(`https://graph.facebook.com/v19.0/${page.pixel_id.trim()}/events?access_token=${page.capi_token.trim()}`, {
@@ -141,25 +125,10 @@ export default async function handler(req, res) {
     return res.status(200).json({ ok: true });
   }
 
-  // Dynamic Invite Link Generator (Stores Click Attribution Data for CAPI)
+  // Dynamic Invite Link Generator (Clean - No Extra Rows in saas_requests)
   if (action === 'get_invite' && req.method === 'POST') {
-    const { ad_name, fbp, fbc, source_url } = req.body || {};
-    const safeAd = (ad_name || 'Direct').replace(/\|/g, '').slice(0, 18);
-    const clkKey = Math.random().toString(36).slice(2, 9);
-    const clientIp = (req.headers['x-forwarded-for'] || '').split(',')[0].trim();
-    const clientUa = req.headers['user-agent'] || '';
-
-    const tempClickId = -Math.floor(Date.now() + Math.random() * 900000);
-    await sbFetch('saas_requests', {
-      method: 'POST',
-      body: JSON.stringify([{
-        page_slug: slug,
-        ad_name: safeAd,
-        user_telegram_id: tempClickId,
-        user_full_name: JSON.stringify({ fbp, fbc, ip: clientIp, ua: clientUa, url: source_url }),
-        user_username: `CLK:${clkKey}`
-      }])
-    }).catch(() => {});
+    const { ad_name } = req.body || {};
+    const safeAd = (ad_name || 'Direct').replace(/\|/g, '').slice(0, 28);
 
     try {
       const tgRes = await fetch(`https://api.telegram.org/bot${page.bot_token}/createChatInviteLink`, {
@@ -167,7 +136,7 @@ export default async function handler(req, res) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           chat_id: page.channel_id,
-          name: `AD:${safeAd}|${clkKey}`.slice(0, 32),
+          name: `AD:${safeAd}`,
           creates_join_request: true
         })
       });
@@ -242,18 +211,6 @@ export default async function handler(req, res) {
     const params = new URLSearchParams(window.location.search);
     const adName = params.get('ad') || 'Direct';
 
-    function getCookie(name) {
-      const m = document.cookie.match(new RegExp('(^| )' + name + '=([^;]+)'));
-      return m ? decodeURIComponent(m[2]) : '';
-    }
-
-    function getFbc() {
-      const cookieFbc = getCookie('_fbc');
-      if (cookieFbc) return cookieFbc;
-      const fbclid = params.get('fbclid');
-      return fbclid ? 'fb.1.' + Date.now() + '.' + fbclid : '';
-    }
-
     // Record Page View
     fetch('/api/page-handler?slug=${slug}&action=track_view', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -267,13 +224,7 @@ export default async function handler(req, res) {
       try {
         const res = await fetch('/api/page-handler?slug=${slug}&action=get_invite', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            ad_name: adName,
-            human: humanVerified,
-            fbp: getCookie('_fbp'),
-            fbc: getFbc(),
-            source_url: window.location.href
-          })
+          body: JSON.stringify({ ad_name: adName, human: humanVerified })
         });
         const data = await res.json();
         if (data.invite_link) window.location.href = data.invite_link;
