@@ -33,20 +33,33 @@ export default async function handler(req, res) {
   // API Mode: Login & Fetch Dashboard Data
   if (req.method === 'POST') {
     const { password, slug } = req.body || {};
-    if (!password) {
+    const cleanPass = String(password || '').trim();
+    if (!cleanPass) {
       return res.status(400).json({ error: 'Password required' });
     }
 
+    const allPagesRes = await sbFetch('saas_pages?select=*&order=created_at.desc');
+    const allPages = Array.isArray(allPagesRes.data) ? allPagesRes.data : [];
+
+    const isMaster = Boolean(MASTER_PASS && cleanPass === MASTER_PASS);
     let page = null;
-    if (MASTER_PASS && password === MASTER_PASS && slug) {
-      const pRes = await sbFetch(`saas_pages?slug=eq.${encodeURIComponent(slug)}&select=*&limit=1`);
-      page = Array.isArray(pRes.data) ? pRes.data[0] : null;
+    let availablePages = [];
+
+    if (isMaster) {
+      availablePages = allPages.map(p => ({
+        slug: p.slug,
+        channel_title: p.channel_title || p.slug,
+        is_active: p.is_active
+      }));
+      page = slug ? allPages.find(p => p.slug === slug) : allPages[0];
     } else {
-      const query = slug
-        ? `saas_pages?slug=eq.${encodeURIComponent(slug)}&dashboard_password=eq.${encodeURIComponent(password)}&select=*&limit=1`
-        : `saas_pages?dashboard_password=eq.${encodeURIComponent(password)}&select=*&limit=1`;
-      const pRes = await sbFetch(query);
-      page = Array.isArray(pRes.data) ? pRes.data[0] : null;
+      page = allPages.find(p => {
+        if (slug && p.slug !== slug) return false;
+        const p1 = String(p.password || '').trim();
+        const p2 = String(p.dashboard_password || '').trim();
+        const p3 = String(p.dash_password || '').trim();
+        return cleanPass === p1 || cleanPass === p2 || cleanPass === p3;
+      });
     }
 
     if (!page) {
@@ -80,6 +93,8 @@ export default async function handler(req, res) {
 
     return res.status(200).json({
       ok: true,
+      isMaster,
+      availablePages,
       page: {
         slug: page.slug,
         channel_title: page.channel_title,
@@ -137,9 +152,10 @@ export default async function handler(req, res) {
     .err { color: var(--red); font-size: 13px; margin-top: 10px; }
 
     /* Top Header & Clock */
-    .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; flex-wrap: wrap; }
     .brand-title { font-size: 15px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
     .brand-title img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; border: 1.5px solid var(--indigo); }
+    .page-switcher { padding: 6px 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-size: 12px; font-weight: 700; }
     .clock-box { margin-bottom: 12px; }
     .clock-time { font-size: 24px; font-weight: 800; letter-spacing: 0.5px; font-variant-numeric: tabular-nums; }
     .clock-tz { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 6px; margin-top: 2px; }
@@ -247,6 +263,7 @@ export default async function handler(req, res) {
           <img id="chanDp" src="" alt="">
           <span id="chanTitle">Channel</span> · <span style="color:var(--muted);font-weight:600;">Ad stats</span>
         </div>
+        <select id="pageSelect" class="page-switcher" style="display:none;" onchange="switchSlug(this.value)"></select>
       </div>
 
       <div class="clock-box">
@@ -388,14 +405,13 @@ export default async function handler(req, res) {
 
   <script>
     let savedPass = sessionStorage.getItem('dash_pass') || '';
-    const urlSlug = new URLSearchParams(window.location.search).get('slug') || '';
+    let activeSlug = new URLSearchParams(window.location.search).get('slug') || '';
     let allEvents = [];
     let allTaps = [];
     let currentRange = 'today';
     let autoRefreshOn = true;
     let autoTimer = null;
 
-    // Live IST Clock
     function updateClock() {
       const now = new Date();
       const istStr = now.toLocaleTimeString('en-GB', { timeZone: 'Asia/Kolkata', hour12: false });
@@ -405,14 +421,12 @@ export default async function handler(req, res) {
     setInterval(updateClock, 1000);
     updateClock();
 
-    // Theme
     if (localStorage.getItem('dash_theme') === 'dark') document.body.classList.add('dark');
     function toggleTheme() {
       document.body.classList.toggle('dark');
       localStorage.setItem('dash_theme', document.body.classList.contains('dark') ? 'dark' : 'light');
     }
 
-    // Auto Refresh Toggle (60s)
     function startAutoTimer() {
       if (autoTimer) clearInterval(autoTimer);
       if (autoRefreshOn) {
@@ -443,6 +457,11 @@ export default async function handler(req, res) {
       if (savedPass) fetchStats(false);
     }
 
+    function switchSlug(newSlug) {
+      activeSlug = newSlug;
+      fetchStats(false);
+    }
+
     async function doLogin() {
       const pass = document.getElementById('passInput').value.trim();
       if (!pass) return;
@@ -463,7 +482,7 @@ export default async function handler(req, res) {
         const res = await fetch('/api/dash-admin', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ password: savedPass, slug: urlSlug })
+          body: JSON.stringify({ password: savedPass, slug: activeSlug })
         });
         const data = await res.json();
         if (!res.ok || !data.ok) {
@@ -471,13 +490,26 @@ export default async function handler(req, res) {
           return;
         }
         sessionStorage.setItem('dash_pass', savedPass);
+        activeSlug = data.page.slug;
         document.getElementById('loginErr').textContent = '';
         document.getElementById('loginBox').style.display = 'none';
         document.getElementById('dashBox').style.display = 'block';
 
+        // Master page switcher
+        const sel = document.getElementById('pageSelect');
+        if (data.isMaster && Array.isArray(data.availablePages) && data.availablePages.length > 0) {
+          sel.style.display = 'inline-block';
+          sel.innerHTML = data.availablePages.map(p =>
+            \`<option value="\${escapeHtml(p.slug)}" \${p.slug === activeSlug ? 'selected' : ''}>\${escapeHtml(p.channel_title)}</option>\`
+          ).join('');
+        } else {
+          sel.style.display = 'none';
+        }
+
         document.getElementById('chanTitle').textContent = data.page.channel_title || data.page.slug;
         const dpEl = document.getElementById('chanDp');
         dpEl.src = data.page.dp_url || '';
+        dpEl.style.display = data.page.dp_url ? 'inline-block' : 'none';
         dpEl.onerror = () => { dpEl.style.display = 'none'; };
         document.getElementById('chanLinkBtn').href = '/p/' + data.page.slug;
 
@@ -519,14 +551,12 @@ export default async function handler(req, res) {
     }
 
     function renderDashboard() {
-      // Live Today Banner
       const todayEv = filterByRange(allEvents, 'today');
       const todayAdJoins = todayEv.filter(e => e.type === 'join' && e.ad_name !== 'Direct').length;
       const todayAdVisits = todayEv.filter(e => e.type === 'view' && e.ad_name !== 'Direct').length;
       document.getElementById('liveTodayJoins').textContent = todayAdJoins;
       document.getElementById('liveTodayVisits').textContent = todayAdVisits;
 
-      // Active Range Data
       const ev = filterByRange(allEvents, currentRange);
       const taps = filterByRange(allTaps, currentRange);
 
@@ -561,7 +591,6 @@ export default async function handler(req, res) {
       document.getElementById('trkVisits').textContent = totalVisits;
       document.getElementById('trkNotJoined').textContent = Math.max(0, totalVisits - joins.length);
 
-      // Ad-Wise Table
       const map = {};
       ev.forEach(e => {
         const key = e.ad_name || 'Direct';
