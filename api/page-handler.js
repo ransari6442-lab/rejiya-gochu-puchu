@@ -1,16 +1,28 @@
 const THEMES = {
-  1: { name: 'Modern Red', bg: 'radial-gradient(circle at top, #5c0a14, #0d0204 80%)', card: 'rgba(30,5,10,0.85)', ring: '#ff2a4b', btn: 'linear-gradient(90deg, #ff1e42, #b8001f)', text: '#fff', accent: '#ff4d6d' },
-  2: { name: 'Cyberpunk', bg: 'linear-gradient(135deg, #090418 0%, #1a0933 50%, #05020d 100%)', card: 'rgba(18,8,38,0.88)', ring: '#00f3ff', btn: 'linear-gradient(90deg, #ff007f, #7928ca)', text: '#fff', accent: '#00f3ff' },
-  3: { name: 'Gold & Emerald', bg: 'radial-gradient(circle at top, #064e3b, #021c15 85%)', card: 'rgba(4,35,26,0.9)', ring: '#fbbf24', btn: 'linear-gradient(90deg, #f59e0b, #d97706)', text: '#fef3c7', accent: '#fbbf24' },
-  4: { name: 'Earthy', bg: 'linear-gradient(180deg, #e7e5d8 0%, #d6d3c0 100%)', card: 'rgba(255,255,255,0.75)', ring: '#6b705c', btn: '#586144', text: '#283618', accent: '#606c38' },
-  5: { name: 'Glassmorphism', bg: 'linear-gradient(135deg, #4f46e5 0%, #9333ea 50%, #0284c7 100%)', card: 'rgba(255,255,255,0.16)', ring: '#ffffff', btn: 'rgba(255,255,255,0.28)', text: '#ffffff', accent: '#e0f2fe' },
-  6: { name: 'Abstract Art', bg: 'radial-gradient(circle at top right, #9a3412, #18181b 70%)', card: 'rgba(24,24,27,0.9)', ring: '#fb923c', btn: 'linear-gradient(90deg, #f97316, #ea580c)', text: '#fff7ed', accent: '#fb923c' },
-  7: { name: 'Cosmic', bg: 'radial-gradient(ellipse at bottom, #1e1b4b 0%, #030712 100%)', card: 'rgba(15,23,42,0.85)', ring: '#38bdf8', btn: 'linear-gradient(90deg, #0284c7, #3b82f6)', text: '#f8fafc', accent: '#38bdf8' },
-  8: { name: 'Pastel', bg: 'linear-gradient(135deg, #fbcfe8 0%, #fef08a 50%, #bae6fd 100%)', card: 'rgba(255,255,255,0.88)', ring: '#f472b6', btn: '#fb7185', text: '#1e293b', accent: '#e11d48' }
+  1:  { name: 'PixelVIP Maroon',    layout: 'vip',    bg: 'linear-gradient(180deg, #fff5f7 0%, #fce7f3 100%)', card: '#ffffff', text: '#2a0813', muted: '#70384b', accent: '#881337', btn: 'linear-gradient(90deg, #881337, #be123c)', btnAnim: 'btnPop',    dpAnim: 'dpSweep',  countdown: true },
+  2:  { name: 'PixelStory Blue',    layout: 'story',  bg: '#050814', card: 'rgba(10,15,30,0.72)', text: '#ffffff', muted: '#cbd5e1', accent: '#3b82f6', btn: 'linear-gradient(90deg, #2563eb, #3b82f6)', btnAnim: 'btnPulse',  dpAnim: 'dpGlow',   countdown: false },
+  3:  { name: 'PixelSheet Blue',    layout: 'sheet',  bg: '#eff6ff', card: '#ffffff', text: '#0f172a', muted: '#475569', accent: '#2563eb', btn: 'linear-gradient(90deg, #1d4ed8, #3b82f6)', btnAnim: 'btnWiggle', dpAnim: 'dpRing',   countdown: false },
+  4:  { name: 'PixelPulse Blue',    layout: 'pulse',  bg: '#f1f5f9', card: '#ffffff', text: '#0f172a', muted: '#475569', accent: '#2563eb', btn: 'linear-gradient(180deg, #60a5fa, #1d4ed8)', btnAnim: 'btnShine',  dpAnim: 'dpRadar',  countdown: false },
+  5:  { name: 'PixelPaper Blue',    layout: 'paper',  bg: '#f8fafc', card: '#ffffff', text: '#0f172a', muted: '#64748b', accent: '#1e3a8a', btn: 'linear-gradient(90deg, #1e3a8a, #1d4ed8)', btnAnim: 'btnPop',    dpAnim: 'dpOrbit',  countdown: false },
+  6:  { name: 'PixelLock Blue',     layout: 'lock',   bg: '#e0f2fe', card: '#ffffff', text: '#0f172a', muted: '#475569', accent: '#0284c7', btn: 'linear-gradient(90deg, #0284c7, #38bdf8)', btnAnim: 'btnBounce', dpAnim: 'dpPulse',  countdown: true },
+  7:  { name: 'PixelFilm Blue',     layout: 'film',   bg: '#07090f', card: '#111625', text: '#ffffff', muted: '#94a3b8', accent: '#3b82f6', btn: 'linear-gradient(90deg, #1d4ed8, #3b82f6)', btnAnim: 'btnShine',  dpAnim: 'dpSweep',  countdown: false },
+  8:  { name: 'PixelCoral Glow',    layout: 'vip',    bg: 'linear-gradient(180deg, #fff1f2 0%, #ffe4e6 100%)', card: '#ffffff', text: '#1f2937', muted: '#6b7280', accent: '#f43f5e', btn: 'linear-gradient(90deg, #fb7185, #e11d48)', btnAnim: 'btnPop',    dpAnim: 'dpPulse',  countdown: true },
+  9:  { name: 'PixelBlue Pro',      layout: 'pulse',  bg: '#f8fafc', card: '#ffffff', text: '#0f172a', muted: '#64748b', accent: '#2563eb', btn: 'linear-gradient(90deg, #3b82f6, #1d4ed8)', btnAnim: 'btnShine',  dpAnim: 'dpRing',   countdown: true },
+  10: { name: 'Royal Gold VIP',     layout: 'vip',    bg: 'radial-gradient(circle at top, #291d05, #090702 85%)', card: 'rgba(28,20,6,0.92)', text: '#fef3c7', muted: '#d6bc8b', accent: '#f59e0b', btn: 'linear-gradient(90deg, #f59e0b, #d97706)', btnAnim: 'btnShine',  dpAnim: 'dpOrbit',  countdown: true },
+  11: { name: 'Cyberpunk Neon',     layout: 'film',   bg: 'linear-gradient(135deg, #090418 0%, #1e0b3b 100%)', card: 'rgba(19,9,41,0.9)', text: '#ffffff', muted: '#c4b5fd', accent: '#00f3ff', btn: 'linear-gradient(90deg, #ff007f, #7928ca)', btnAnim: 'btnWiggle', dpAnim: 'dpRadar',  countdown: false },
+  12: { name: 'Emerald Matrix',     layout: 'lock',   bg: 'radial-gradient(circle at top, #064e3b, #02140e 85%)', card: 'rgba(5,32,24,0.92)', text: '#ecfdf5', muted: '#6ee7b7', accent: '#10b981', btn: 'linear-gradient(90deg, #10b981, #059669)', btnAnim: 'btnPop',    dpAnim: 'dpPulse',  countdown: true },
+  13: { name: 'Sunset Flame',       layout: 'story',  bg: '#1c0703', card: 'rgba(35,10,5,0.78)', text: '#fff7ed', muted: '#fed7aa', accent: '#f97316', btn: 'linear-gradient(90deg, #f97316, #dc2626)', btnAnim: 'btnBounce', dpAnim: 'dpGlow',   countdown: false },
+  14: { name: 'Dark Obsidian',      layout: 'paper',  bg: '#09090b', card: '#141418', text: '#fafafa', muted: '#a1a1aa', accent: '#38bdf8', btn: 'linear-gradient(90deg, #0284c7, #2563eb)', btnAnim: 'btnShine',  dpAnim: 'dpSweep',  countdown: false },
+  15: { name: 'Mint Fresh Pro',     layout: 'sheet',  bg: '#ecfdf5', card: '#ffffff', text: '#064e3b', muted: '#374151', accent: '#059669', btn: 'linear-gradient(90deg, #10b981, #047857)', btnAnim: 'btnPop',    dpAnim: 'dpRing',   countdown: false },
+  16: { name: 'Violet Royal',       layout: 'pulse',  bg: 'linear-gradient(135deg, #2e1065, #0f0524)', card: 'rgba(30,14,66,0.9)', text: '#f5f3ff', muted: '#c4b5fd', accent: '#a855f7', btn: 'linear-gradient(90deg, #9333ea, #6366f1)', btnAnim: 'btnWiggle', dpAnim: 'dpOrbit',  countdown: true },
+  17: { name: 'Ruby Red LIVE',      layout: 'pulse',  bg: 'radial-gradient(circle at top, #4c0519, #0f0206 85%)', card: 'rgba(32,5,14,0.92)', text: '#fff1f2', muted: '#fda4af', accent: '#fb7185', btn: 'linear-gradient(90deg, #e11d48, #be123c)', btnAnim: 'btnPop',    dpAnim: 'dpRadar',  countdown: false },
+  18: { name: 'Oceanic Glass',      layout: 'lock',   bg: 'linear-gradient(135deg, #0c4a6e, #082f49)', card: 'rgba(12,52,78,0.88)', text: '#f0f9ff', muted: '#bae6fd', accent: '#38bdf8', btn: 'linear-gradient(90deg, #0ea5e9, #0284c7)', btnAnim: 'btnBounce', dpAnim: 'dpSweep',  countdown: true },
+  19: { name: 'Crimson Midnight',   layout: 'film',   bg: '#120307', card: '#1f070e', text: '#ffffff', muted: '#fda4af', accent: '#f43f5e', btn: 'linear-gradient(90deg, #f43f5e, #9f1239)', btnAnim: 'btnShine',  dpAnim: 'dpGlow',   countdown: false },
+  20: { name: 'Solar Amber Gold',   layout: 'paper',  bg: '#fffbeb', card: '#ffffff', text: '#451a03', muted: '#78350f', accent: '#d97706', btn: 'linear-gradient(90deg, #f59e0b, #b45309)', btnAnim: 'btnPop',    dpAnim: 'dpRing',   countdown: true }
 };
 
 export default async function handler(req, res) {
-  const { slug, webhook, action } = req.query;
+  const { slug, webhook, action, preview_theme } = req.query;
   const SB_URL = (process.env.SUPABASE_URL || '').trim();
   const SB_KEY = (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
 
@@ -30,8 +42,23 @@ export default async function handler(req, res) {
     return { ok: r.ok, status: r.status, data };
   }
 
-  const pageRes = await sbFetch(`saas_pages?slug=eq.${encodeURIComponent(slug || '')}&select=*`);
-  const page = Array.isArray(pageRes.data) ? pageRes.data[0] : null;
+  let page = null;
+  if (slug) {
+    const pageRes = await sbFetch(`saas_pages?slug=eq.${encodeURIComponent(slug)}&select=*`);
+    page = Array.isArray(pageRes.data) ? pageRes.data[0] : null;
+  }
+
+  // Allow live theme preview even without a saved slug
+  if (!page && preview_theme) {
+    page = {
+      slug: 'preview',
+      channel_title: req.query.title || 'KING REJIYA',
+      dp_url: req.query.dp || 'https://ui-avatars.com/api/?name=KR&background=1d4ed8&color=fff&size=256&bold=true',
+      theme_id: Number(preview_theme) || 1,
+      is_active: true,
+      pixel_id: ''
+    };
+  }
 
   if (!page) {
     return res.status(404).send('<h2 style="font-family:sans-serif;text-align:center;margin-top:50px;">404 - Page Not Found</h2>');
@@ -42,7 +69,7 @@ export default async function handler(req, res) {
   }
 
   // 1. Page View Tracker
-  if (action === 'track_view' && req.method === 'POST') {
+  if (action === 'track_view' && req.method === 'POST' && page.slug !== 'preview') {
     const { ad_name } = req.body || {};
     const uniqueViewId = -Math.floor(Date.now() + Math.random() * 100000);
     await sbFetch('saas_requests', {
@@ -54,11 +81,11 @@ export default async function handler(req, res) {
         user_full_name: '__VIEW__',
         user_username: 'PageView'
       }])
-    });
+    }).catch(() => {});
     return res.status(200).json({ ok: true });
   }
 
-  // 2. Telegram Join Request Webhook (Real Members Only -> Dashboard + Meta CAPI)
+  // 2. Telegram Join Request Webhook
   if (webhook === '1' && req.method === 'POST') {
     const update = req.body;
     if (update && update.chat_join_request) {
@@ -72,7 +99,7 @@ export default async function handler(req, res) {
 
       let clickMeta = {};
       if (clkKey) {
-        const clkRes = await sbFetch(`saas_clicks?clk_key=eq.${encodeURIComponent(clkKey)}&select=*&limit=1`);
+        const clkRes = await sbFetch(`saas_clicks?clk_key=eq.${encodeURIComponent(clkKey)}&select=*&limit=1`).catch(() => ({ data: [] }));
         if (Array.isArray(clkRes.data) && clkRes.data[0]) {
           clickMeta = clkRes.data[0];
         }
@@ -137,12 +164,13 @@ export default async function handler(req, res) {
     return res.status(200).json({ ok: true });
   }
 
-  // 3. Fast Parallel Invite Link Generator (Pre-loads in background for 0ms redirect)
+  // 3. Fast Parallel Invite Link Generator
   if (action === 'get_invite' && req.method === 'POST') {
-    const { ad_name, fbp, fbc, source_url, is_bot } = req.body || {};
-    if (is_bot) {
-      return res.status(403).json({ error: 'Bot blocked' });
+    if (page.slug === 'preview') {
+      return res.status(200).json({ invite_link: 'https://t.me/telegram' });
     }
+    const { ad_name, fbp, fbc, source_url, is_bot } = req.body || {};
+    if (is_bot) return res.status(403).json({ error: 'Bot blocked' });
 
     const safeAd = (ad_name || 'Direct').replace(/\|/g, '').slice(0, 20);
     const clkKey = Math.random().toString(36).slice(2, 9);
@@ -185,16 +213,49 @@ export default async function handler(req, res) {
     }
   }
 
-  const t = THEMES[page.theme_id] || THEMES[1];
+  const activeThemeId = Number(preview_theme || page.theme_id) || 1;
+  const t = THEMES[activeThemeId] || THEMES[1];
+  const fallbackAvatar = `https://ui-avatars.com/api/?name=${encodeURIComponent(page.channel_title || 'TG')}&background=1d4ed8&color=fff&bold=true&size=256`;
+  const dpSrc = page.dp_url || fallbackAvatar;
+
+  // Build layout-specific visual blocks
+  let topHeaderHtml = '';
+  let heroMediaHtml = '';
+  let extraBodyHtml = '';
+
+  if (t.layout === 'story') {
+    heroMediaHtml = `<div class="story-bg" style="background-image:url('${dpSrc}');"></div><div class="story-grad"></div>`;
+    topHeaderHtml = `<div class="story-bars"><span></span><span></span><span></span></div>
+      <div class="story-top"><img src="${dpSrc}" onerror="this.src='${fallbackAvatar}'"><div><b>${page.channel_title}</b><small>Official Telegram Channel</small></div></div>`;
+  } else if (t.layout === 'sheet') {
+    topHeaderHtml = `<div class="sheet-banner" style="background:${t.btn};"><span class="pill-tag">● Official channel</span></div>`;
+    heroMediaHtml = `<div class="dp-box ${t.dpAnim} sheet-dp"><img src="${dpSrc}" onerror="this.src='${fallbackAvatar}'"><span class="tg-badge">✈</span></div>`;
+  } else if (t.layout === 'pulse') {
+    topHeaderHtml = `<div class="pulse-bar"><div class="p-left"><img src="${dpSrc}" onerror="this.src='${fallbackAvatar}'"><div><b>${page.channel_title}</b><small>OFFICIAL CHANNEL</small></div></div><span class="live-pill"><i class="blink-dot"></i> LIVE</span></div>`;
+    heroMediaHtml = `<div class="dp-box ${t.dpAnim}"><img src="${dpSrc}" onerror="this.src='${fallbackAvatar}'"><span class="verify-badge">✓</span></div>`;
+  } else if (t.layout === 'paper') {
+    topHeaderHtml = `<div class="paper-pill"><img src="${dpSrc}" onerror="this.src='${fallbackAvatar}'"><b>${page.channel_title}</b><span class="verify-inline">✓</span></div>`;
+    heroMediaHtml = `<div class="dp-box ${t.dpAnim}"><img src="${dpSrc}" onerror="this.src='${fallbackAvatar}'"><span class="verify-badge">✓</span></div>`;
+    extraBodyHtml = `<div class="paper-grid"><div class="p-card"><b>📘 Structured Lessons</b><small>Clean notes built for quick review.</small></div><div class="p-card"><b>⚡ Daily Updates</b><small>Fresh insights & alerts every day.</small></div></div>`;
+  } else if (t.layout === 'lock') {
+    topHeaderHtml = `<div class="pill-tag" style="margin-bottom:14px;">● New posts inside</div>`;
+    heroMediaHtml = `<div class="dp-box ${t.dpAnim}"><img src="${dpSrc}" onerror="this.src='${fallbackAvatar}'"><span class="verify-badge">✓</span></div>`;
+    extraBodyHtml = `<div class="lock-box"><div class="lock-head"><b>Latest posts</b><span>🔒 Members only</span></div><div class="lock-post"><div class="lp-top"><img src="${dpSrc}" onerror="this.src='${fallbackAvatar}'"><b>${page.channel_title}</b><span class="pin-tag">PINNED</span></div><div class="blur-line"></div><button class="mini-lock-btn" onclick="handleJoin()">🔒 Join to get →</button></div></div>`;
+  } else if (t.layout === 'film') {
+    heroMediaHtml = `<div class="film-strip"><div class="film-frame f1"><img src="${dpSrc}" onerror="this.src='${fallbackAvatar}'"></div><div class="film-frame f2"><img src="${dpSrc}" onerror="this.src='${fallbackAvatar}'"></div><div class="film-frame f3"><img src="${dpSrc}" onerror="this.src='${fallbackAvatar}'"></div></div>`;
+  } else {
+    heroMediaHtml = `<div class="dp-box ${t.dpAnim}"><img src="${dpSrc}" onerror="this.src='${fallbackAvatar}'"><span class="tg-badge">✈</span></div>`;
+  }
+
   const html = `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>${page.channel_title} - Official Channel</title>
+  <title>${page.channel_title} - Official Telegram</title>
   <link rel="preconnect" href="https://t.me">
   <link rel="dns-prefetch" href="https://t.me">
-  <script>
+  ${page.pixel_id ? `<script>
     !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
     n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
     n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
@@ -202,48 +263,167 @@ export default async function handler(req, res) {
     document,'script','https://connect.facebook.net/en_US/fbevents.js');
     fbq('init', '${page.pixel_id}');
     fbq('track', 'PageView');
-  </script>
+  </script>` : ''}
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
-    body { min-height: 100vh; background: ${t.bg}; color: ${t.text}; display: flex; align-items: center; justify-content: center; padding: 20px; }
-    .container { width: 100%; max-width: 400px; background: ${t.card}; backdrop-filter: blur(16px); border: 1.5px solid ${t.ring}55; border-radius: 28px; padding: 36px 24px; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.45); }
-    .dp-wrap { width: 124px; height: 124px; margin: 0 auto 20px; border-radius: 50%; padding: 4px; border: 3px solid ${t.ring}; box-shadow: 0 0 25px ${t.ring}88; }
-    .dp-wrap img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
-    .badge { font-size: 11px; letter-spacing: 2.5px; text-transform: uppercase; opacity: 0.75; margin-bottom: 6px; }
-    h1 { font-size: 26px; font-weight: 800; margin-bottom: 10px; letter-spacing: 0.5px; }
-    .sub { font-size: 14px; opacity: 0.85; line-height: 1.5; margin-bottom: 24px; }
-    .wave { height: 24px; display: flex; align-items: center; justify-content: center; gap: 4px; margin-bottom: 26px; }
-    .wave span { width: 4px; background: ${t.accent}; border-radius: 4px; animation: pulse 1.2s infinite ease-in-out; }
-    @keyframes pulse { 0%, 100% { height: 6px; } 50% { height: 22px; } }
-    .join-btn { width: 100%; padding: 16px 20px; border: none; border-radius: 50px; background: ${t.btn}; color: #fff; font-size: 17px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 10px 25px rgba(0,0,0,0.3); text-decoration: none; }
-    .status { font-size: 12px; margin-top: 16px; opacity: 0.85; }
-    .status b { color: #22c55e; }
-    .perks { margin-top: 18px; font-size: 13px; opacity: 0.85; line-height: 1.9; }
-    .footer { margin-top: 26px; font-size: 11px; opacity: 0.5; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+    body { min-height: 100vh; background: ${t.bg}; color: ${t.text}; display: flex; align-items: center; justify-content: center; padding: 16px; overflow-x: hidden; position: relative; }
+    .card { width: 100%; max-width: 410px; background: ${t.card}; border: 1px solid ${t.accent}33; border-radius: 30px; padding: 26px 20px; text-align: center; box-shadow: 0 24px 60px rgba(0,0,0,0.22); position: relative; z-index: 2; overflow: hidden; }
+
+    /* Story Full BG */
+    .story-bg { position: fixed; inset: 0; background-size: cover; background-position: center; filter: brightness(0.65); z-index: 0; animation: slowZoom 12s infinite alternate ease-in-out; }
+    .story-grad { position: fixed; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0.25) 45%, rgba(0,0,0,0.92) 85%); z-index: 1; }
+    @keyframes slowZoom { from { transform: scale(1); } to { transform: scale(1.08); } }
+    .story-bars { display: flex; gap: 5px; margin-bottom: 12px; }
+    .story-bars span { flex: 1; height: 3px; background: rgba(255,255,255,0.35); border-radius: 4px; overflow: hidden; position: relative; }
+    .story-bars span:first-child::after { content: ''; position: absolute; inset: 0; background: #fff; animation: barFill 4s infinite linear; }
+    @keyframes barFill { from { width: 0%; } to { width: 100%; } }
+    .story-top { display: flex; align-items: center; gap: 10px; text-align: left; margin-bottom: 150px; }
+    .story-top img { width: 38px; height: 38px; border-radius: 50%; border: 2px solid #fff; object-fit: cover; }
+    .story-top b { display: block; font-size: 14px; }
+    .story-top small { font-size: 11px; opacity: 0.8; }
+
+    /* Sheet Banner */
+    .sheet-banner { margin: -26px -20px 0; height: 115px; padding-top: 18px; border-radius: 0 0 28px 28px; }
+    .sheet-dp { margin-top: -54px !important; }
+
+    /* Pulse LIVE Top Bar */
+    .pulse-bar { display: flex; justify-content: space-between; align-items: center; background: rgba(125,125,125,0.08); padding: 8px 12px; border-radius: 16px; margin-bottom: 18px; }
+    .p-left { display: flex; align-items: center; gap: 8px; text-align: left; }
+    .p-left img { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; }
+    .p-left b { display: block; font-size: 12.5px; }
+    .p-left small { font-size: 9.5px; opacity: 0.7; letter-spacing: 0.6px; }
+    .live-pill { background: #ef4444; color: #fff; font-size: 10.5px; font-weight: 800; padding: 4px 10px; border-radius: 999px; display: inline-flex; align-items: center; gap: 5px; box-shadow: 0 0 12px #ef4444aa; }
+    .blink-dot { width: 6px; height: 6px; border-radius: 50%; background: #fff; animation: blink 1s infinite; }
+    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.2; } }
+
+    /* Paper Top Pill */
+    .paper-pill { display: inline-flex; align-items: center; gap: 8px; background: rgba(125,125,125,0.09); padding: 6px 14px 6px 6px; border-radius: 999px; margin-bottom: 16px; font-size: 13px; }
+    .paper-pill img { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; }
+    .verify-inline { background: #3b82f6; color: #fff; width: 16px; height: 16px; border-radius: 50%; font-size: 10px; display: inline-flex; align-items: center; justify-content: center; }
+
+    /* Film Strip 3-Frame */
+    .film-strip { display: flex; justify-content: center; gap: 8px; margin: 6px 0 20px; padding: 10px 4px; border-top: 2px dashed ${t.accent}55; border-bottom: 2px dashed ${t.accent}55; }
+    .film-frame { width: 96px; height: 96px; border-radius: 12px; overflow: hidden; border: 2px solid ${t.accent}; box-shadow: 0 8px 20px rgba(0,0,0,0.4); }
+    .film-frame img { width: 100%; height: 100%; object-fit: cover; }
+    .f1 { transform: rotate(-4deg); animation: floatF1 3s infinite alternate ease-in-out; }
+    .f2 { transform: translateY(-4px); animation: floatF2 2.8s infinite alternate ease-in-out; }
+    .f3 { transform: rotate(4deg); animation: floatF3 3.2s infinite alternate ease-in-out; }
+    @keyframes floatF1 { to { transform: rotate(-1deg) translateY(-4px); } }
+    @keyframes floatF2 { to { transform: translateY(3px) scale(1.03); } }
+    @keyframes floatF3 { to { transform: rotate(1deg) translateY(-4px); } }
+
+    /* DP & Light Effects */
+    .dp-box { width: 112px; height: 112px; margin: 0 auto 16px; border-radius: 50%; position: relative; padding: 4px; border: 3px solid ${t.accent}; }
+    .dp-box img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }
+    .tg-badge, .verify-badge { position: absolute; bottom: 2px; right: 2px; width: 28px; height: 28px; border-radius: 50%; background: #0ea5e9; color: #fff; font-size: 13px; font-weight: 900; display: flex; align-items: center; justify-content: center; border: 2.5px solid #fff; }
+
+    /* 4 Distinct Photo Light Animations */
+    .dpSweep { overflow: hidden; box-shadow: 0 0 24px ${t.accent}66; }
+    .dpSweep::after { content: ''; position: absolute; top: -50%; left: -75%; width: 50%; height: 200%; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.65), transparent); transform: rotate(25deg); animation: sweep 2.6s infinite; }
+    @keyframes sweep { 0% { left: -75%; } 60%, 100% { left: 140%; } }
+
+    .dpRadar { animation: radarPulse 2s infinite; }
+    @keyframes radarPulse { 0% { box-shadow: 0 0 0 0 ${t.accent}88; } 70% { box-shadow: 0 0 0 18px rgba(0,0,0,0); } 100% { box-shadow: 0 0 0 0 rgba(0,0,0,0); } }
+
+    .dpRing { animation: glowBreath 2.4s infinite alternate ease-in-out; }
+    @keyframes glowBreath { from { box-shadow: 0 0 10px ${t.accent}55; transform: scale(0.98); } to { box-shadow: 0 0 28px ${t.accent}cc; transform: scale(1.03); } }
+
+    .dpOrbit::before { content: ''; position: absolute; inset: -7px; border-radius: 50%; border: 2px dashed ${t.accent}; animation: spinOrbit 8s linear infinite; }
+    @keyframes spinOrbit { to { transform: rotate(360deg); } }
+
+    .pill-tag { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; padding: 5px 12px; border-radius: 999px; background: ${t.accent}1a; color: ${t.accent}; margin-bottom: 10px; }
+    h1 { font-size: 25px; font-weight: 900; margin-bottom: 8px; letter-spacing: 0.3px; }
+    .desc { font-size: 13.5px; color: ${t.muted}; line-height: 1.5; margin-bottom: 16px; }
+
+    .trust-row { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .trust-pill { font-size: 11px; font-weight: 700; padding: 5px 10px; border-radius: 999px; background: rgba(125,125,125,0.1); color: ${t.text}; }
+
+    /* Main CTA Button + 4 Distinct Button Animations */
+    .cta-btn { width: 100%; border: none; border-radius: 20px; padding: 14px 16px; background: ${t.btn}; color: #fff; cursor: pointer; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 12px 28px ${t.accent}55; position: relative; overflow: hidden; text-align: left; }
+    .cta-left { display: flex; align-items: center; gap: 12px; }
+    .cta-icon { width: 38px; height: 38px; border-radius: 12px; background: rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; font-size: 18px; }
+    .cta-title { font-size: 16.5px; font-weight: 800; display: block; }
+    .cta-sub { font-size: 11.5px; opacity: 0.9; display: block; margin-top: 1px; }
+    .cta-arrow { width: 30px; height: 30px; border-radius: 50%; background: #fff; color: #0f172a; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 14px; }
+
+    /* Button Animations */
+    .btnPop { animation: popBeat 1.5s infinite ease-in-out; }
+    @keyframes popBeat { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.045); } }
+
+    .btnWiggle { animation: wiggleShake 2.2s infinite ease-in-out; }
+    @keyframes wiggleShake { 0%, 70%, 100% { transform: rotate(0deg); } 75% { transform: rotate(-1.6deg) scale(1.02); } 82% { transform: rotate(1.6deg) scale(1.02); } 89% { transform: rotate(-1deg); } 95% { transform: rotate(1deg); } }
+
+    .btnBounce { animation: gentleBounce 1.8s infinite ease-in-out; }
+    @keyframes gentleBounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+
+    .btnShine::after { content: ''; position: absolute; top: 0; left: -80%; width: 45%; height: 100%; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.45), transparent); transform: skewX(-20deg); animation: btnLight 2.4s infinite; }
+    @keyframes btnLight { 0% { left: -80%; } 55%, 100% { left: 135%; } }
+
+    .btnPulse { animation: btnGlow 1.7s infinite; }
+    @keyframes btnGlow { 0% { box-shadow: 0 0 0 0 ${t.accent}99; } 70% { box-shadow: 0 0 0 14px rgba(0,0,0,0); } 100% { box-shadow: 0 0 0 0 rgba(0,0,0,0); } }
+
+    .steps-line { margin-top: 14px; font-size: 12px; color: ${t.muted}; font-weight: 600; }
+    .steps-line b { background: ${t.accent}; color: #fff; padding: 1px 6px; border-radius: 999px; font-size: 10.5px; }
+    .status-line { margin-top: 8px; font-size: 12px; color: ${t.muted}; }
+    .status-line b { color: #10b981; }
+    .timer-pill { display: inline-block; margin-top: 10px; padding: 6px 14px; border-radius: 999px; background: rgba(125,125,125,0.1); font-size: 12px; font-weight: 700; }
+
+    /* Extra Layout Cards */
+    .paper-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; text-align: left; }
+    .p-card { background: rgba(125,125,125,0.07); padding: 10px; border-radius: 12px; }
+    .p-card b { display: block; font-size: 11.5px; margin-bottom: 3px; }
+    .p-card small { font-size: 10.5px; color: ${t.muted}; }
+
+    .lock-box { margin-top: 16px; background: rgba(125,125,125,0.06); border-radius: 16px; padding: 12px; text-align: left; }
+    .lock-head { display: flex; justify-content: space-between; font-size: 11.5px; margin-bottom: 8px; color: ${t.muted}; }
+    .lock-post { background: ${t.card}; border: 1px solid ${t.accent}22; border-radius: 12px; padding: 10px; text-align: center; }
+    .lp-top { display: flex; align-items: center; gap: 6px; font-size: 11.5px; margin-bottom: 8px; }
+    .lp-top img { width: 20px; height: 20px; border-radius: 50%; }
+    .pin-tag { margin-left: auto; font-size: 9.5px; background: ${t.accent}22; color: ${t.accent}; padding: 2px 6px; border-radius: 6px; font-weight: 800; }
+    .blur-line { height: 10px; background: rgba(125,125,125,0.18); border-radius: 6px; filter: blur(2px); margin-bottom: 10px; }
+    .mini-lock-btn { background: ${t.btn}; color: #fff; border: none; padding: 7px 14px; border-radius: 999px; font-size: 11.5px; font-weight: 700; cursor: pointer; }
+
+    .disclaimer { margin-top: 16px; font-size: 10.5px; color: ${t.muted}; opacity: 0.75; line-height: 1.4; }
   </style>
 </head>
 <body>
-  <div class="container">
-    <div class="dp-wrap"><img src="${page.dp_url}" onerror="this.onerror=null;this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(page.channel_title || 'TG')}&background=0f172a&color=38bdf8&bold=true&size=256';" alt="Channel DP"></div>
-    <div class="badge">OFFICIAL TELEGRAM CHANNEL</div>
+  ${t.layout === 'story' ? heroMediaHtml : ''}
+  <div class="card">
+    ${topHeaderHtml}
+    ${t.layout !== 'story' ? heroMediaHtml : ''}
+    ${t.layout !== 'pulse' && t.layout !== 'paper' && t.layout !== 'lock' ? `<div class="pill-tag">OFFICIAL TELEGRAM CHANNEL</div>` : ''}
     <h1>${page.channel_title}</h1>
-    <p class="sub">Daily premium updates, insights & exclusive community access.</p>
-    <div class="wave">
-      <span style="animation-delay:0.1s"></span><span style="animation-delay:0.3s"></span>
-      <span style="animation-delay:0.5s"></span><span style="animation-delay:0.2s"></span>
-      <span style="animation-delay:0.4s"></span><span style="animation-delay:0.1s"></span>
-      <span style="animation-delay:0.3s"></span>
+    <p class="desc">Daily updates, clear explanations and an active community — join free on Telegram.</p>
+
+    <div class="trust-row">
+      <span class="trust-pill">✓ 100% Free</span>
+      <span class="trust-pill">⚡ Instant Join</span>
+      <span class="trust-pill">🛡 No Spam</span>
     </div>
-    <button id="joinBtn" class="join-btn" onclick="handleJoin()"><span>✈ Join the Channel →</span></button>
-    <div class="status">Status: <b>Ready</b> • opens in Telegram</div>
-    <div class="perks">✓ Free to join<br>✓ 1 tap — opens in Telegram<br>✓ Leave anytime</div>
-    <div class="footer">© 2026 ${page.channel_title} • Not affiliated with Telegram</div>
+
+    <button id="joinBtn" class="cta-btn ${t.btnAnim}" onclick="handleJoin()">
+      <span class="cta-left">
+        <span class="cta-icon">✈</span>
+        <span>
+          <span class="cta-title">Join Channel Now</span>
+          <span class="cta-sub">Free · 1 tap · Opens in Telegram</span>
+        </span>
+      </span>
+      <span class="cta-arrow">→</span>
+    </button>
+
+    <div class="steps-line"><b>1</b> Tap Join &nbsp;→&nbsp; <b>2</b> Tap Request to Join</div>
+    <div class="status-line">Status: <b>Ready</b> • opens in Telegram</div>
+    ${t.countdown ? `<div class="timer-pill">Opening Telegram in <span id="secNum" style="color:${t.accent};">2</span>s...</div>` : ''}
+    ${extraBodyHtml}
+    <div class="disclaimer">Educational content only — not financial advice. © 2026 ${page.channel_title} • Not affiliated with Telegram</div>
   </div>
 
   <script>
     const params = new URLSearchParams(window.location.search);
     const adName = params.get('utm_content') || params.get('ad') || params.get('utm_campaign') || 'Direct';
     const isBot = Boolean(navigator.webdriver);
+    const isPreview = ${page.slug === 'preview' ? 'true' : 'false'};
     let preloadedLink = null;
     let preloadPromise = null;
 
@@ -260,8 +440,8 @@ export default async function handler(req, res) {
     }
 
     function fetchInviteInBackground() {
-      if (isBot) return Promise.resolve(null);
-      return fetch('/api/page-handler?slug=${slug}&action=get_invite', {
+      if (isBot || isPreview) return Promise.resolve(isPreview ? 'https://t.me/telegram' : null);
+      return fetch('/api/page-handler?slug=${page.slug}&action=get_invite', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -280,28 +460,46 @@ export default async function handler(req, res) {
       .catch(() => null);
     }
 
-    if (!isBot) {
-      fetch('/api/page-handler?slug=${slug}&action=track_view', {
+    if (!isBot && !isPreview) {
+      fetch('/api/page-handler?slug=${page.slug}&action=track_view', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ad_name: adName })
       }).catch(() => {});
-      // Pre-load invite link after 350ms so _fbp cookie is ready and redirect is instant
       setTimeout(() => { preloadPromise = fetchInviteInBackground(); }, 350);
     }
 
+    // Visual countdown ticker
+    const secEl = document.getElementById('secNum');
+    if (secEl) {
+      let s = 2;
+      const iv = setInterval(() => {
+        s--;
+        if (s <= 0) {
+          secEl.textContent = '0';
+          clearInterval(iv);
+        } else {
+          secEl.textContent = String(s);
+        }
+      }, 1000);
+    }
+
     async function handleJoin() {
+      if (isPreview) {
+        alert('Preview Mode: In live page, Telegram opens instantly!');
+        return;
+      }
       if (preloadedLink) {
         window.location.href = preloadedLink;
         return;
       }
       const btn = document.getElementById('joinBtn');
-      btn.innerHTML = '<span>Opening Telegram...</span>';
+      btn.querySelector('.cta-title').textContent = 'Opening Telegram...';
       btn.disabled = true;
       const link = preloadPromise ? await preloadPromise : await fetchInviteInBackground();
       if (link) {
         window.location.href = link;
       } else {
-        btn.innerHTML = '<span>✈ Join the Channel →</span>';
+        btn.querySelector('.cta-title').textContent = 'Join Channel Now';
         btn.disabled = false;
       }
     }
