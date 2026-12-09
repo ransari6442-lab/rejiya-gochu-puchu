@@ -38,9 +38,14 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: 'Password required' });
     }
 
-    const allPagesRes = await sbFetch('saas_pages?select=*&order=created_at.desc');
-    const allPages = Array.isArray(allPagesRes.data) ? allPagesRes.data : [];
+    const allPagesRes = await sbFetch('saas_pages?select=*');
+    if (!allPagesRes.ok || !Array.isArray(allPagesRes.data)) {
+      return res.status(500).json({
+        error: 'DB Error: ' + (allPagesRes.data?.message || allPagesRes.status)
+      });
+    }
 
+    const allPages = allPagesRes.data;
     const isMaster = Boolean(MASTER_PASS && cleanPass === MASTER_PASS);
     let page = null;
     let availablePages = [];
@@ -55,15 +60,24 @@ export default async function handler(req, res) {
     } else {
       page = allPages.find(p => {
         if (slug && p.slug !== slug) return false;
-        const p1 = String(p.password || '').trim();
-        const p2 = String(p.dashboard_password || '').trim();
-        const p3 = String(p.dash_password || '').trim();
-        return cleanPass === p1 || cleanPass === p2 || cleanPass === p3;
+        const candidates = [
+          p.password,
+          p.dashboard_password,
+          p.dash_password,
+          p.pass,
+          p.pwd,
+          p.secret
+        ].map(v => String(v || '').trim()).filter(Boolean);
+        return candidates.includes(cleanPass);
       });
     }
 
     if (!page) {
-      return res.status(401).json({ error: 'Invalid dashboard password' });
+      return res.status(401).json({
+        error: allPages.length === 0
+          ? 'No pages found in database'
+          : 'Invalid dashboard password (check slug or password)'
+      });
     }
 
     const thirtyFiveDaysAgo = new Date(Date.now() - 35 * 24 * 60 * 60 * 1000).toISOString();
@@ -142,7 +156,6 @@ export default async function handler(req, res) {
     body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 14px; transition: background 0.2s, color 0.2s; }
     .wrap { max-width: 540px; margin: 0 auto; padding-bottom: 40px; }
 
-    /* Login Box */
     .login-card { background: var(--card); border: 1px solid var(--border); border-radius: 22px; padding: 32px 22px; margin-top: 60px; box-shadow: 0 10px 30px rgba(15,23,42,0.06); text-align: center; }
     .login-card h2 { font-size: 21px; font-weight: 800; margin-bottom: 6px; }
     .login-card p { font-size: 13px; color: var(--muted); margin-bottom: 20px; }
@@ -151,7 +164,6 @@ export default async function handler(req, res) {
     .btn-primary { width: 100%; padding: 14px; border: none; border-radius: 14px; background: var(--indigo); color: #fff; font-size: 15px; font-weight: 700; cursor: pointer; }
     .err { color: var(--red); font-size: 13px; margin-top: 10px; }
 
-    /* Top Header & Clock */
     .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; flex-wrap: wrap; }
     .brand-title { font-size: 15px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
     .brand-title img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; border: 1.5px solid var(--indigo); }
@@ -161,24 +173,20 @@ export default async function handler(req, res) {
     .clock-tz { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 6px; margin-top: 2px; }
     .dot-green { width: 8px; height: 8px; border-radius: 50%; background: var(--green-bright); display: inline-block; }
 
-    /* Action Pills */
     .pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
     .pill-btn { background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 8px 13px; border-radius: 999px; font-size: 12.5px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; text-decoration: none; box-shadow: 0 2px 6px rgba(0,0,0,0.03); }
     .pill-btn.active-auto { background: #ecfdf5; border-color: #10b981; color: #065f46; }
     body.dark .pill-btn.active-auto { background: #064e3b; border-color: #10b981; color: #a7f3d0; }
 
-    /* Royal Blue LIVE Banner */
     .live-banner { background: linear-gradient(135deg, var(--royal), var(--royal-2)); color: #fff; border-radius: 18px; padding: 14px 16px; margin-bottom: 14px; box-shadow: 0 8px 20px rgba(23,32,138,0.22); }
     .live-top { display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 700; flex-wrap: wrap; }
     .live-badge { background: rgba(16,185,129,0.2); color: #34d399; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; display: inline-flex; align-items: center; gap: 5px; }
     .live-sub { font-size: 12px; opacity: 0.78; margin-top: 5px; }
 
-    /* Date Range Tabs */
     .range-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 14px; }
     .range-tab { padding: 8px 14px; border-radius: 999px; border: 1px solid transparent; background: transparent; color: var(--muted); font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; }
     .range-tab.active { background: var(--indigo); color: #fff; box-shadow: 0 4px 12px rgba(59,56,208,0.28); }
 
-    /* Hero Royal Blue Card */
     .hero-card { background: linear-gradient(145deg, #161f85, #222eb3); color: #fff; border-radius: 22px; padding: 22px 20px; margin-bottom: 14px; box-shadow: 0 12px 28px rgba(23,32,138,0.25); }
     .hero-label { font-size: 11.5px; font-weight: 700; letter-spacing: 1px; opacity: 0.82; text-transform: uppercase; }
     .hero-num { font-size: 44px; font-weight: 900; color: #10b981; line-height: 1.1; margin: 6px 0 4px; }
@@ -187,7 +195,6 @@ export default async function handler(req, res) {
     .hero-mini-label { font-size: 11.5px; opacity: 0.78; margin-bottom: 3px; }
     .hero-mini-val { font-size: 18px; font-weight: 800; }
 
-    /* 2x2 Top-Border Metric Cards */
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
     .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 14px; box-shadow: 0 2px 8px rgba(15,23,42,0.03); position: relative; overflow: hidden; }
     .stat-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3.5px; }
@@ -203,7 +210,6 @@ export default async function handler(req, res) {
     .val-red { color: var(--red); }
     .stat-foot { font-size: 11.5px; color: var(--muted); margin-top: 4px; }
 
-    /* Direct Joins Highlight Card */
     .direct-card { background: var(--card); border: 1px solid var(--border); border-left: 4px solid var(--purple); border-radius: 16px; padding: 15px 16px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; }
     .direct-title { font-size: 15px; font-weight: 800; color: var(--indigo); }
     body.dark .direct-title { color: #a5b4fc; }
@@ -212,12 +218,10 @@ export default async function handler(req, res) {
     .direct-nums div b { font-size: 20px; display: block; }
     .direct-nums div span { font-size: 10px; font-weight: 700; color: var(--muted); }
 
-    /* Section Card */
     .section-card { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 18px 16px; margin-bottom: 14px; }
     .sec-head { font-size: 16px; font-weight: 800; margin-bottom: 3px; }
     .sec-sub { font-size: 12px; color: var(--muted); margin-bottom: 14px; }
 
-    /* Ad Performance Table */
     .ad-table { width: 100%; border-collapse: collapse; font-size: 13px; }
     .ad-table th { text-align: left; font-size: 11px; color: var(--muted); text-transform: uppercase; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
     .ad-table th:not(:first-child), .ad-table td:not(:first-child) { text-align: right; }
@@ -225,18 +229,15 @@ export default async function handler(req, res) {
     .ad-table tr:last-child td { border-bottom: none; }
     .badge-join { background: #ecfdf5; color: #059669; padding: 3px 9px; border-radius: 999px; font-weight: 800; font-size: 12px; }
 
-    /* Left-Border Tracking Cards */
     .left-card { background: var(--card-soft); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; border-left-width: 4px; }
     .left-green { border-left-color: var(--green-bright); }
     .left-indigo { border-left-color: var(--indigo); }
     .left-slate { border-left-color: #64748b; }
     .left-red { border-left-color: var(--red); }
 
-    /* Search & CSV */
     .search-box { width: 100%; padding: 11px 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--card-soft); color: var(--text); font-size: 13.5px; margin-bottom: 10px; outline: none; }
     .csv-btn { background: var(--card-soft); border: 1px solid var(--border); color: var(--text); padding: 7px 13px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer; margin-bottom: 14px; display: inline-flex; align-items: center; gap: 6px; }
 
-    /* Member List */
     .member-row { display: flex; justify-content: space-between; align-items: center; padding: 11px 0; border-bottom: 1px solid var(--border); gap: 8px; }
     .member-row:last-child { border-bottom: none; }
     .m-name { font-size: 13.5px; font-weight: 700; }
@@ -247,7 +248,6 @@ export default async function handler(req, res) {
 </head>
 <body>
   <div class="wrap">
-    <!-- Login View -->
     <div id="loginBox" class="login-card">
       <h2>📊 Channel Ad Stats</h2>
       <p>Enter your dashboard password to view live verified joins</p>
@@ -256,7 +256,6 @@ export default async function handler(req, res) {
       <div id="loginErr" class="err"></div>
     </div>
 
-    <!-- Dashboard View -->
     <div id="dashBox" style="display:none;">
       <div class="top-bar">
         <div class="brand-title">
@@ -279,7 +278,6 @@ export default async function handler(req, res) {
         <button class="pill-btn" onclick="doLogout()">🚪 Log out</button>
       </div>
 
-      <!-- Royal Blue LIVE Banner -->
       <div class="live-banner">
         <div class="live-top">
           <span class="live-badge"><span class="dot-green"></span> LIVE</span>
@@ -290,7 +288,6 @@ export default async function handler(req, res) {
         <div id="autoStatusText" class="live-sub">auto-refreshing every 60s</div>
       </div>
 
-      <!-- Range Filter Pills -->
       <div class="range-tabs">
         <button class="range-tab active" data-range="today" onclick="setRange('today', this)">Today</button>
         <button class="range-tab" data-range="yesterday" onclick="setRange('yesterday', this)">Yesterday</button>
@@ -298,7 +295,6 @@ export default async function handler(req, res) {
         <button class="range-tab" data-range="30d" onclick="setRange('30d', this)">30 days</button>
       </div>
 
-      <!-- Hero Card -->
       <div class="hero-card">
         <div class="hero-label">TOTAL AD JOINS</div>
         <div id="heroAdJoins" class="hero-num">0</div>
@@ -319,7 +315,6 @@ export default async function handler(req, res) {
         </div>
       </div>
 
-      <!-- 2x2 Colored Top-Border Cards -->
       <div class="grid-2">
         <div class="stat-card top-green">
           <div class="stat-title">JOIN RATE</div>
@@ -343,7 +338,6 @@ export default async function handler(req, res) {
         </div>
       </div>
 
-      <!-- Direct Joins Card -->
       <div class="direct-card">
         <div>
           <div class="direct-title">Direct Joins</div>
@@ -355,7 +349,6 @@ export default async function handler(req, res) {
         </div>
       </div>
 
-      <!-- Ad-Wise Campaign Performance -->
       <div class="section-card">
         <div class="sec-head">📢 Ad-Wise Performance</div>
         <div class="sec-sub">Merged clean ad names · verified join requests only</div>
@@ -371,7 +364,6 @@ export default async function handler(req, res) {
         </table>
       </div>
 
-      <!-- Channel Tracking & Members List -->
       <div class="section-card">
         <div class="sec-head">Channel tracking <span style="font-size:12px;font-weight:500;color:var(--muted);">people who came from your ads</span></div>
         <div style="margin-top:12px;">
@@ -495,7 +487,6 @@ export default async function handler(req, res) {
         document.getElementById('loginBox').style.display = 'none';
         document.getElementById('dashBox').style.display = 'block';
 
-        // Master page switcher
         const sel = document.getElementById('pageSelect');
         if (data.isMaster && Array.isArray(data.availablePages) && data.availablePages.length > 0) {
           sel.style.display = 'inline-block';
