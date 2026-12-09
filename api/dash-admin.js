@@ -34,6 +34,18 @@ export default async function handler(req, res) {
     return name.replace(/\s+/g, ' ').trim() || 'Direct';
   }
 
+  function extractClientPass(p) {
+    return String(
+      p.dashboard_password ||
+      p.password ||
+      p.dash_password ||
+      p.client_password ||
+      p.pass ||
+      p.pwd ||
+      ''
+    ).trim();
+  }
+
   // API Mode: Login & Fetch Dashboard Data
   if (req.method === 'POST') {
     const { password, slug } = req.body || {};
@@ -62,12 +74,19 @@ export default async function handler(req, res) {
       }));
       page = slug ? allPages.find(p => p.slug === slug) : allPages[0];
     } else {
-      // Match entered password against ANY column value in that page row
-      page = allPages.find(p => {
-        if (slug && p.slug !== slug) return false;
-        const rowValues = Object.values(p).map(v => String(v || '').trim());
-        return rowValues.includes(cleanPass);
-      });
+      if (slug) {
+        page = allPages.find(p => {
+          if (p.slug !== slug) return false;
+          const rowValues = Object.values(p).map(v => String(v || '').trim());
+          return rowValues.includes(cleanPass);
+        });
+      }
+      if (!page) {
+        page = allPages.find(p => {
+          const rowValues = Object.values(p).map(v => String(v || '').trim());
+          return rowValues.includes(cleanPass);
+        });
+      }
     }
 
     if (!page) {
@@ -78,34 +97,50 @@ export default async function handler(req, res) {
       });
     }
 
-    const thirtyFiveDaysAgo = new Date(Date.now() - 35 * 24 * 60 * 60 * 1000).toISOString();
-
+    // Fetch without strict column-name assumptions so schema differences never return empty
     const [reqRes, clkRes] = await Promise.all([
-      sbFetch(`saas_requests?page_slug=eq.${encodeURIComponent(page.slug)}&created_at=gte.${encodeURIComponent(thirtyFiveDaysAgo)}&order=created_at.desc&limit=5000`),
-      sbFetch(`saas_clicks?page_slug=eq.${encodeURIComponent(page.slug)}&created_at=gte.${encodeURIComponent(thirtyFiveDaysAgo)}&order=created_at.desc&limit=5000`).catch(() => ({ data: [] }))
+      sbFetch('saas_requests?select=*&limit=5000'),
+      sbFetch('saas_clicks?select=*&limit=5000').catch(() => ({ data: [] }))
     ]);
 
-    const rows = Array.isArray(reqRes.data) ? reqRes.data : [];
-    const clicks = Array.isArray(clkRes.data) ? clkRes.data : [];
+    const allRows = Array.isArray(reqRes.data) ? reqRes.data : [];
+    const allClicks = Array.isArray(clkRes.data) ? clkRes.data : [];
+    const targetSlug = String(page.slug || '').trim();
 
-    const events = rows.map(r => ({
-      id: r.id,
-      type: r.user_full_name === '__VIEW__' ? 'view' : 'join',
-      ad_name: normalizeAdName(r.ad_name),
-      user_telegram_id: r.user_telegram_id,
-      user_full_name: r.user_full_name || 'Telegram User',
-      user_username: r.user_username || 'No Username',
-      created_at: r.created_at
-    }));
+    const rows = allRows.filter(r => {
+      const rowSlug = String(r.page_slug || r.slug || '').trim();
+      return !rowSlug || rowSlug === targetSlug;
+    });
+
+    const clicks = allClicks.filter(c => {
+      const clkSlug = String(c.page_slug || c.slug || '').trim();
+      return !clkSlug || clkSlug === targetSlug;
+    });
+
+    const events = rows.map(r => {
+      const ts = r.created_at || r.joined_at || r.timestamp || r.inserted_at || new Date().toISOString();
+      const rawName = r.user_full_name || r.full_name || r.name || 'Telegram User';
+      const isView = rawName === '__VIEW__' || r.user_username === 'PageView';
+      return {
+        id: r.id,
+        type: isView ? 'view' : 'join',
+        ad_name: normalizeAdName(r.ad_name || r.utm_content || r.campaign_name),
+        user_telegram_id: r.user_telegram_id || r.telegram_id || r.user_id || '',
+        user_full_name: rawName,
+        user_username: r.user_username || r.username || 'No Username',
+        created_at: ts
+      };
+    }).sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
 
     const tapEvents = clicks.map(c => ({
       ad_name: normalizeAdName(c.ad_name),
-      created_at: c.created_at
+      created_at: c.created_at || c.timestamp || new Date().toISOString()
     }));
 
     return res.status(200).json({
       ok: true,
       isMaster,
+      clientPassword: isMaster ? extractClientPass(page) : undefined,
       availablePages,
       page: {
         slug: page.slug,
@@ -166,6 +201,7 @@ export default async function handler(req, res) {
     .brand-title { font-size: 15px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
     .brand-title img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; border: 1.5px solid var(--indigo); }
     .page-switcher { padding: 6px 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-size: 12px; font-weight: 700; }
+    .admin-key-bar { background: var(--card); border: 1px dashed var(--indigo); border-radius: 12px; padding: 9px 12px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; }
     .clock-box { margin-bottom: 12px; }
     .clock-time { font-size: 24px; font-weight: 800; letter-spacing: 0.5px; font-variant-numeric: tabular-nums; }
     .clock-tz { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 6px; margin-top: 2px; }
@@ -263,6 +299,11 @@ export default async function handler(req, res) {
         <select id="pageSelect" class="page-switcher" style="display:none;" onchange="switchSlug(this.value)"></select>
       </div>
 
+      <div id="adminKeyBar" class="admin-key-bar" style="display:none;">
+        <div>🔑 Client Pass: <b id="clientPassLabel">—</b></div>
+        <button id="copyClientBtn" class="copy-mini" onclick="copyClientCreds()">Copy Link + Pass</button>
+      </div>
+
       <div class="clock-box">
         <div id="liveClock" class="clock-time">00:00:00</div>
         <div class="clock-tz"><span class="dot-green"></span> Asia/Kolkata · Default</div>
@@ -325,14 +366,14 @@ export default async function handler(req, res) {
           <div class="stat-foot">Landing page opens</div>
         </div>
         <div class="stat-card top-cyan">
-          <div class="stat-title">TAPPED JOIN</div>
+          <div class="stat-title">INVITE LINKS READY</div>
           <div id="cardTappedJoin" class="stat-val val-cyan">0</div>
-          <div class="stat-foot">Clicked join button</div>
+          <div class="stat-foot">Preloaded for instant open</div>
         </div>
         <div class="stat-card top-red">
-          <div class="stat-title">LEFT WITHOUT TAP</div>
+          <div class="stat-title">VISITED, NOT JOINED</div>
           <div id="cardLeftNoTap" class="stat-val val-red">0</div>
-          <div class="stat-foot">Visited, didn't tap</div>
+          <div class="stat-foot">Opened page, didn't join</div>
         </div>
       </div>
 
@@ -396,6 +437,7 @@ export default async function handler(req, res) {
   <script>
     let savedPass = sessionStorage.getItem('dash_pass') || '';
     let activeSlug = new URLSearchParams(window.location.search).get('slug') || '';
+    let currentClientPass = '';
     let allEvents = [];
     let allTaps = [];
     let currentRange = 'today';
@@ -467,6 +509,15 @@ export default async function handler(req, res) {
       document.getElementById('loginBox').style.display = 'block';
     }
 
+    function copyClientCreds() {
+      const origin = window.location.origin;
+      const text = 'Ad Link: ' + origin + '/p/' + activeSlug + '?utm_campaign={{campaign.name}}&utm_content={{ad.name}}\\nStats Dashboard: ' + origin + '/dash?slug=' + activeSlug + '\\nPassword: ' + currentClientPass;
+      navigator.clipboard.writeText(text);
+      const btn = document.getElementById('copyClientBtn');
+      btn.textContent = 'Copied!';
+      setTimeout(() => { btn.textContent = 'Copy Link + Pass'; }, 1500);
+    }
+
     async function fetchStats(silent) {
       try {
         const res = await fetch('/api/dash-admin', {
@@ -486,12 +537,19 @@ export default async function handler(req, res) {
         document.getElementById('dashBox').style.display = 'block';
 
         const sel = document.getElementById('pageSelect');
-        if (data.isMaster && Array.isArray(data.availablePages) && data.availablePages.length > 0) {
-          sel.style.display = 'inline-block';
-          sel.innerHTML = data.availablePages.map(p =>
-            \`<option value="\${escapeHtml(p.slug)}" \${p.slug === activeSlug ? 'selected' : ''}>\${escapeHtml(p.channel_title)}</option>\`
-          ).join('');
+        const keyBar = document.getElementById('adminKeyBar');
+        if (data.isMaster) {
+          currentClientPass = data.clientPassword || '';
+          keyBar.style.display = 'flex';
+          document.getElementById('clientPassLabel').textContent = currentClientPass || '(No password set)';
+          if (Array.isArray(data.availablePages) && data.availablePages.length > 0) {
+            sel.style.display = 'inline-block';
+            sel.innerHTML = data.availablePages.map(p =>
+              \`<option value="\${escapeHtml(p.slug)}" \${p.slug === activeSlug ? 'selected' : ''}>\${escapeHtml(p.channel_title)}</option>\`
+            ).join('');
+          }
         } else {
+          keyBar.style.display = 'none';
           sel.style.display = 'none';
         }
 
@@ -557,20 +615,20 @@ export default async function handler(req, res) {
       const adViews = views.filter(e => e.ad_name !== 'Direct');
       const directViews = views.filter(e => e.ad_name === 'Direct');
 
-      const totalVisits = views.length;
-      const tappedCount = Math.max(taps.length, joins.length);
-      const leftNoTap = Math.max(0, totalVisits - tappedCount);
+      const totalVisits = Math.max(views.length, joins.length);
+      const preloadedCount = Math.max(taps.length, joins.length);
+      const notJoinedCount = Math.max(0, totalVisits - joins.length);
       const joinRate = adViews.length > 0 ? Math.round((adJoins.length / adViews.length) * 100) + '%' : '—';
 
       document.getElementById('heroAdJoins').textContent = adJoins.length;
-      document.getElementById('heroVisits').textContent = adViews.length;
+      document.getElementById('heroVisits').textContent = Math.max(adViews.length, adJoins.length);
       document.getElementById('heroRate').textContent = joinRate;
       document.getElementById('heroTotalJoins').textContent = joins.length;
 
       document.getElementById('cardJoinRate').textContent = joinRate;
       document.getElementById('cardPageVisits').textContent = totalVisits;
-      document.getElementById('cardTappedJoin').textContent = tappedCount;
-      document.getElementById('cardLeftNoTap').textContent = leftNoTap;
+      document.getElementById('cardTappedJoin').textContent = preloadedCount;
+      document.getElementById('cardLeftNoTap').textContent = notJoinedCount;
 
       document.getElementById('directJoinsNum').textContent = directJoins.length;
       document.getElementById('directVisitsNum').textContent = directViews.length;
@@ -578,7 +636,7 @@ export default async function handler(req, res) {
       document.getElementById('trkAdJoins').textContent = adJoins.length;
       document.getElementById('trkDirectJoins').textContent = directJoins.length;
       document.getElementById('trkVisits').textContent = totalVisits;
-      document.getElementById('trkNotJoined').textContent = Math.max(0, totalVisits - joins.length);
+      document.getElementById('trkNotJoined').textContent = notJoinedCount;
 
       const map = {};
       ev.forEach(e => {
@@ -590,7 +648,7 @@ export default async function handler(req, res) {
       const sortedAds = Object.entries(map).sort((a, b) => b[1].joins - a[1].joins || b[1].views - a[1].views);
       const tbody = document.getElementById('adTableBody');
       tbody.innerHTML = sortedAds.length
-        ? sortedAds.map(([name, st]) => \`<tr><td>\${escapeHtml(name)}</td><td>\${st.views}</td><td><span class="badge-join">\${st.joins}</span></td></tr>\`).join('')
+        ? sortedAds.map(([name, st]) => \`<tr><td>\${escapeHtml(name)}</td><td>\${Math.max(st.views, st.joins)}</td><td><span class="badge-join">\${st.joins}</span></td></tr>\`).join('')
         : '<tr><td colspan="3" style="text-align:center;color:var(--muted);padding:14px 0;">No activity in this period</td></tr>';
 
       renderMembers();
