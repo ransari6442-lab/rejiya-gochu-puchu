@@ -1,7 +1,11 @@
 export default async function handler(req, res) {
   const SB_URL = (process.env.SUPABASE_URL || '').trim();
   const SB_KEY = (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
-  const MASTER_PASS = (process.env.MASTER_ADMIN_PASSWORD || '').trim();
+  const MASTER_PASSWORDS = [
+    process.env.MASTER_ADMIN_PASSWORD,
+    process.env.ADMIN_PASSWORD,
+    process.env.DASH_PASSWORD
+  ].map(v => String(v || '').trim()).filter(Boolean);
 
   async function sbFetch(path, options = {}) {
     const r = await fetch(`${SB_URL}/rest/v1/${path}`, {
@@ -41,12 +45,12 @@ export default async function handler(req, res) {
     const allPagesRes = await sbFetch('saas_pages?select=*');
     if (!allPagesRes.ok || !Array.isArray(allPagesRes.data)) {
       return res.status(500).json({
-        error: 'DB Error: ' + (allPagesRes.data?.message || allPagesRes.status)
+        error: 'Supabase Error: ' + (allPagesRes.data?.message || allPagesRes.status)
       });
     }
 
     const allPages = allPagesRes.data;
-    const isMaster = Boolean(MASTER_PASS && cleanPass === MASTER_PASS);
+    const isMaster = MASTER_PASSWORDS.includes(cleanPass);
     let page = null;
     let availablePages = [];
 
@@ -58,25 +62,19 @@ export default async function handler(req, res) {
       }));
       page = slug ? allPages.find(p => p.slug === slug) : allPages[0];
     } else {
+      // Match entered password against ANY column value in that page row
       page = allPages.find(p => {
         if (slug && p.slug !== slug) return false;
-        const candidates = [
-          p.password,
-          p.dashboard_password,
-          p.dash_password,
-          p.pass,
-          p.pwd,
-          p.secret
-        ].map(v => String(v || '').trim()).filter(Boolean);
-        return candidates.includes(cleanPass);
+        const rowValues = Object.values(p).map(v => String(v || '').trim());
+        return rowValues.includes(cleanPass);
       });
     }
 
     if (!page) {
       return res.status(401).json({
         error: allPages.length === 0
-          ? 'No pages found in database'
-          : 'Invalid dashboard password (check slug or password)'
+          ? 'Database empty: saas_pages has 0 rows'
+          : 'Wrong password! Checked ' + allPages.length + ' pages.'
       });
     }
 
