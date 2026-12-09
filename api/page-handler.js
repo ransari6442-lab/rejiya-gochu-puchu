@@ -21,11 +21,19 @@ const THEMES = {
   20: { name: 'Solar Amber Gold',   layout: 'paper',  bg: '#fffbeb', card: '#ffffff', text: '#451a03', muted: '#78350f', accent: '#d97706', btn: 'linear-gradient(90deg, #f59e0b, #b45309)', btnAnim: 'btnPop',    dpAnim: 'dpRing',   countdown: true }
 };
 
+const BOT_UA_REGEX = /(bot|crawl|spider|slurp|facebookexternalhit|facebot|whatsapp|telegrambot|preview|headless|phantom|selenium|puppeteer|playwright|curl|wget|python|node-fetch|axios|go-http|postman|lighthouse|gtmetrix)/i;
+
+function isBotUserAgent(ua) {
+  if (!ua || ua.length < 12) return true;
+  return BOT_UA_REGEX.test(ua);
+}
+
 export default async function handler(req, res) {
   try {
     const { slug, webhook, action, preview_theme } = req.query || {};
     const SB_URL = (process.env.SUPABASE_URL || '').trim();
     const SB_KEY = (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
+    const reqUa = String(req.headers['user-agent'] || '');
 
     async function sbFetch(path, options = {}) {
       if (!SB_URL || !SB_KEY) return { ok: false, status: 500, data: null };
@@ -69,9 +77,12 @@ export default async function handler(req, res) {
       return res.status(403).send('<h2 style="font-family:sans-serif;text-align:center;margin-top:50px;color:red;">This page has been suspended by Administrator.</h2>');
     }
 
-    // 1. Page View Tracker
+    // 1. Human-Only Page View Tracker (Blocks crawlers, headless browsers & automated hits)
     if (action === 'track_view' && req.method === 'POST' && page.slug !== 'preview') {
-      const { ad_name } = req.body || {};
+      const { ad_name, human_score } = req.body || {};
+      if (isBotUserAgent(reqUa) || Number(human_score || 0) < 2) {
+        return res.status(200).json({ ok: false, blocked: 'bot_filtered' });
+      }
       const uniqueViewId = -Math.floor(Date.now() + Math.random() * 100000);
       await sbFetch('saas_requests', {
         method: 'POST',
@@ -86,14 +97,17 @@ export default async function handler(req, res) {
       return res.status(200).json({ ok: true });
     }
 
-    // 2. Telegram Join Request Webhook
+    // 2. Telegram Join Request Webhook (Verified human join -> Supabase -> Meta CAPI)
     if (webhook === '1' && req.method === 'POST') {
       const update = req.body;
       if (update && update.chat_join_request) {
         const joinReq = update.chat_join_request;
         const user = joinReq.from;
-        const rawName = joinReq.invite_link?.name || 'Direct';
+        if (!user || user.is_bot) {
+          return res.status(200).json({ ok: true, ignored: 'tg_bot' });
+        }
 
+        const rawName = joinReq.invite_link?.name || 'Direct';
         const cleanRaw = rawName.startsWith('AD:') ? rawName.slice(3) : rawName;
         const [adNamePart, clkKey] = cleanRaw.split('|');
 
@@ -127,6 +141,7 @@ export default async function handler(req, res) {
           return res.status(200).json({ ok: true, duplicate: true });
         }
 
+        // High-EMQ Meta CAPI Event Dispatch
         if (page.pixel_id && page.capi_token) {
           const userData = { external_id: [String(user.id)] };
           if (clickMeta.fbp) userData.fbp = clickMeta.fbp;
@@ -150,7 +165,7 @@ export default async function handler(req, res) {
                     action_source: 'website',
                     event_source_url: sourceUrl,
                     user_data: userData,
-                    custom_data: { value: 0.00, currency: 'INR', ad_name: adName, channel: page.channel_title }
+                    custom_data: { value: 1.00, currency: 'INR', ad_name: adName, channel: page.channel_title }
                   },
                   {
                     event_name: 'Lead',
@@ -170,16 +185,18 @@ export default async function handler(req, res) {
       return res.status(200).json({ ok: true });
     }
 
-    // 3. Fast Parallel Invite Link Generator
+    // 3. Gesture-Gated Fast Invite Link Generator (Blocks bots from generating invite links)
     if (action === 'get_invite' && req.method === 'POST') {
       if (page.slug === 'preview') {
         return res.status(200).json({ invite_link: 'https://t.me/telegram' });
       }
-      const { ad_name, fbp, fbc, source_url, is_bot } = req.body || {};
-      if (is_bot) return res.status(403).json({ error: 'Bot blocked' });
+      const { ad_name, fbp, fbc, source_url, is_bot, human_score } = req.body || {};
+      if (is_bot || isBotUserAgent(reqUa) || Number(human_score || 0) < 2) {
+        return res.status(403).json({ error: 'Bot traffic blocked' });
+      }
 
       const clientIp = (req.headers['x-forwarded-for'] || '').split(',')[0].trim();
-      const clientUa = req.headers['user-agent'] || '';
+      const clientUa = reqUa;
 
       let fullAdName = String(ad_name || 'Direct').replace(/\|/g, '').trim();
       if (!/\[(Instagram|Facebook)\]/i.test(fullAdName)) {
@@ -226,7 +243,7 @@ export default async function handler(req, res) {
       }
     }
 
-    // 4. Safe Auto-Refresh Telegram Channel DP (with 2.5s timeout so it never hangs)
+    // 4. Safe Auto-Refresh Telegram Channel DP (with 2.5s timeout)
     let liveDpUrl = String(page.dp_url || '').trim();
     const botTok = String(page.bot_token || '').trim();
     const chanId = String(page.channel_id || '').trim();
@@ -466,8 +483,10 @@ export default async function handler(req, res) {
     const baseAd = params.get('utm_content') || params.get('ad') || params.get('utm_campaign') || 'Direct';
     const adName = socialPlatform !== 'Direct' ? baseAd + ' [' + socialPlatform + ']' : baseAd;
 
-    const isBot = Boolean(navigator.webdriver);
+    const isHeadless = Boolean(navigator.webdriver) || !navigator.languages || navigator.languages.length === 0;
     const isPreview = ${page.slug === 'preview' ? 'true' : 'false'};
+    let humanScore = isHeadless ? 0 : 1;
+    let viewLogged = false;
     let preloadedLink = null;
     let preloadPromise = null;
 
@@ -484,8 +503,9 @@ export default async function handler(req, res) {
     }
 
     function fetchInviteInBackground() {
-      if (isBot || isPreview) return Promise.resolve(isPreview ? 'https://t.me/telegram' : null);
-      return fetch('/api/page-handler?slug=${page.slug}&action=get_invite', {
+      if (isHeadless || isPreview) return Promise.resolve(isPreview ? 'https://t.me/telegram' : null);
+      if (preloadPromise) return preloadPromise;
+      preloadPromise = fetch('/api/page-handler?slug=${page.slug}&action=get_invite', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -493,7 +513,8 @@ export default async function handler(req, res) {
           fbp: getCookie('_fbp'),
           fbc: getFbc(),
           source_url: window.location.href,
-          is_bot: isBot
+          is_bot: isHeadless,
+          human_score: Math.max(humanScore, 2)
         })
       })
       .then(r => r.json())
@@ -502,14 +523,29 @@ export default async function handler(req, res) {
         return preloadedLink;
       })
       .catch(() => null);
+      return preloadPromise;
     }
 
-    if (!isBot && !isPreview) {
-      fetch('/api/page-handler?slug=${page.slug}&action=track_view', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ad_name: adName })
-      }).catch(() => {});
-      setTimeout(() => { preloadPromise = fetchInviteInBackground(); }, 350);
+    function verifyHumanAndPreload() {
+      if (isHeadless) return;
+      humanScore = 3;
+      if (!viewLogged && !isPreview) {
+        viewLogged = true;
+        fetch('/api/page-handler?slug=${page.slug}&action=track_view', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ad_name: adName, human_score: humanScore })
+        }).catch(() => {});
+      }
+      fetchInviteInBackground();
+    }
+
+    // Trigger preload & view logging on first real human touch/scroll/pointer, or after 900ms real dwell time
+    ['touchstart', 'pointerdown', 'scroll', 'mousemove'].forEach(evt => {
+      window.addEventListener(evt, verifyHumanAndPreload, { once: true, passive: true });
+    });
+    if (!isHeadless) {
+      setTimeout(verifyHumanAndPreload, 900);
     }
 
     const secEl = document.getElementById('secNum');
@@ -531,6 +567,7 @@ export default async function handler(req, res) {
         alert('Preview Mode: In live page, Telegram opens instantly!');
         return;
       }
+      humanScore = 5;
       if (preloadedLink) {
         window.location.href = preloadedLink;
         return;
@@ -538,7 +575,7 @@ export default async function handler(req, res) {
       const btn = document.getElementById('joinBtn');
       btn.querySelector('.cta-title').textContent = 'Opening Telegram...';
       btn.disabled = true;
-      const link = preloadPromise ? await preloadPromise : await fetchInviteInBackground();
+      const link = await fetchInviteInBackground();
       if (link) {
         window.location.href = link;
       } else {
