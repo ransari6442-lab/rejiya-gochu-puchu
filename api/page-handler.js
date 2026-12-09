@@ -48,7 +48,6 @@ export default async function handler(req, res) {
     page = Array.isArray(pageRes.data) ? pageRes.data[0] : null;
   }
 
-  // Allow live theme preview even without a saved slug
   if (!page && preview_theme) {
     page = {
       slug: 'preview',
@@ -76,7 +75,7 @@ export default async function handler(req, res) {
       method: 'POST',
       body: JSON.stringify([{
         page_slug: slug,
-        ad_name: (ad_name || 'Direct').slice(0, 40),
+        ad_name: (ad_name || 'Direct').slice(0, 60),
         user_telegram_id: uniqueViewId,
         user_full_name: '__VIEW__',
         user_username: 'PageView'
@@ -85,7 +84,7 @@ export default async function handler(req, res) {
     return res.status(200).json({ ok: true });
   }
 
-  // 2. Telegram Join Request Webhook
+  // 2. Telegram Join Request Webhook (Detects Instagram / Facebook source)
   if (webhook === '1' && req.method === 'POST') {
     const update = req.body;
     if (update && update.chat_join_request) {
@@ -95,7 +94,6 @@ export default async function handler(req, res) {
 
       const cleanRaw = rawName.startsWith('AD:') ? rawName.slice(3) : rawName;
       const [adNamePart, clkKey] = cleanRaw.split('|');
-      const adName = adNamePart || 'Direct';
 
       let clickMeta = {};
       if (clkKey) {
@@ -103,6 +101,13 @@ export default async function handler(req, res) {
         if (Array.isArray(clkRes.data) && clkRes.data[0]) {
           clickMeta = clkRes.data[0];
         }
+      }
+
+      // Prefer full ad_name stored in saas_clicks (includes [Instagram] or [Facebook]), fallback to invite link name + UA
+      let adName = (clickMeta.ad_name || adNamePart || 'Direct').trim();
+      if (!/\[(Instagram|Facebook)\]/i.test(adName) && clickMeta.ua) {
+        if (/Instagram/i.test(clickMeta.ua)) adName += ' [Instagram]';
+        else if (/FBAN|FBAV|Facebook/i.test(clickMeta.ua)) adName += ' [Facebook]';
       }
 
       const insertRes = await sbFetch('saas_requests', {
@@ -164,7 +169,7 @@ export default async function handler(req, res) {
     return res.status(200).json({ ok: true });
   }
 
-  // 3. Fast Parallel Invite Link Generator
+  // 3. Fast Parallel Invite Link Generator (Stores full ad_name + [Instagram]/[Facebook] in saas_clicks)
   if (action === 'get_invite' && req.method === 'POST') {
     if (page.slug === 'preview') {
       return res.status(200).json({ invite_link: 'https://t.me/telegram' });
@@ -172,10 +177,17 @@ export default async function handler(req, res) {
     const { ad_name, fbp, fbc, source_url, is_bot } = req.body || {};
     if (is_bot) return res.status(403).json({ error: 'Bot blocked' });
 
-    const safeAd = (ad_name || 'Direct').replace(/\|/g, '').slice(0, 20);
-    const clkKey = Math.random().toString(36).slice(2, 9);
     const clientIp = (req.headers['x-forwarded-for'] || '').split(',')[0].trim();
     const clientUa = req.headers['user-agent'] || '';
+
+    let fullAdName = String(ad_name || 'Direct').replace(/\|/g, '').trim();
+    if (!/\[(Instagram|Facebook)\]/i.test(fullAdName)) {
+      if (/Instagram/i.test(clientUa)) fullAdName += ' [Instagram]';
+      else if (/FBAN|FBAV|Facebook/i.test(clientUa)) fullAdName += ' [Facebook]';
+    }
+
+    const shortTgAd = fullAdName.replace(/\s*\[(Instagram|Facebook)\]/i, '').slice(0, 20) || 'Direct';
+    const clkKey = Math.random().toString(36).slice(2, 9);
 
     try {
       const [, tgRes] = await Promise.all([
@@ -184,7 +196,7 @@ export default async function handler(req, res) {
           body: JSON.stringify([{
             clk_key: clkKey,
             page_slug: slug,
-            ad_name: safeAd,
+            ad_name: fullAdName.slice(0, 60),
             fbp: fbp || '',
             fbc: fbc || '',
             ip: clientIp,
@@ -197,7 +209,7 @@ export default async function handler(req, res) {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             chat_id: page.channel_id,
-            name: `AD:${safeAd}|${clkKey}`.slice(0, 32),
+            name: `AD:${shortTgAd}|${clkKey}`.slice(0, 32),
             creates_join_request: true
           })
         })
@@ -218,7 +230,6 @@ export default async function handler(req, res) {
   const fallbackAvatar = `https://ui-avatars.com/api/?name=${encodeURIComponent(page.channel_title || 'TG')}&background=1d4ed8&color=fff&bold=true&size=256`;
   const dpSrc = page.dp_url || fallbackAvatar;
 
-  // Build layout-specific visual blocks
   let topHeaderHtml = '';
   let heroMediaHtml = '';
   let extraBodyHtml = '';
@@ -269,7 +280,6 @@ export default async function handler(req, res) {
     body { min-height: 100vh; background: ${t.bg}; color: ${t.text}; display: flex; align-items: center; justify-content: center; padding: 16px; overflow-x: hidden; position: relative; }
     .card { width: 100%; max-width: 410px; background: ${t.card}; border: 1px solid ${t.accent}33; border-radius: 30px; padding: 26px 20px; text-align: center; box-shadow: 0 24px 60px rgba(0,0,0,0.22); position: relative; z-index: 2; overflow: hidden; }
 
-    /* Story Full BG */
     .story-bg { position: fixed; inset: 0; background-size: cover; background-position: center; filter: brightness(0.65); z-index: 0; animation: slowZoom 12s infinite alternate ease-in-out; }
     .story-grad { position: fixed; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0.25) 45%, rgba(0,0,0,0.92) 85%); z-index: 1; }
     @keyframes slowZoom { from { transform: scale(1); } to { transform: scale(1.08); } }
@@ -282,11 +292,9 @@ export default async function handler(req, res) {
     .story-top b { display: block; font-size: 14px; }
     .story-top small { font-size: 11px; opacity: 0.8; }
 
-    /* Sheet Banner */
     .sheet-banner { margin: -26px -20px 0; height: 115px; padding-top: 18px; border-radius: 0 0 28px 28px; }
     .sheet-dp { margin-top: -54px !important; }
 
-    /* Pulse LIVE Top Bar */
     .pulse-bar { display: flex; justify-content: space-between; align-items: center; background: rgba(125,125,125,0.08); padding: 8px 12px; border-radius: 16px; margin-bottom: 18px; }
     .p-left { display: flex; align-items: center; gap: 8px; text-align: left; }
     .p-left img { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; }
@@ -296,12 +304,10 @@ export default async function handler(req, res) {
     .blink-dot { width: 6px; height: 6px; border-radius: 50%; background: #fff; animation: blink 1s infinite; }
     @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.2; } }
 
-    /* Paper Top Pill */
     .paper-pill { display: inline-flex; align-items: center; gap: 8px; background: rgba(125,125,125,0.09); padding: 6px 14px 6px 6px; border-radius: 999px; margin-bottom: 16px; font-size: 13px; }
     .paper-pill img { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; }
     .verify-inline { background: #3b82f6; color: #fff; width: 16px; height: 16px; border-radius: 50%; font-size: 10px; display: inline-flex; align-items: center; justify-content: center; }
 
-    /* Film Strip 3-Frame */
     .film-strip { display: flex; justify-content: center; gap: 8px; margin: 6px 0 20px; padding: 10px 4px; border-top: 2px dashed ${t.accent}55; border-bottom: 2px dashed ${t.accent}55; }
     .film-frame { width: 96px; height: 96px; border-radius: 12px; overflow: hidden; border: 2px solid ${t.accent}; box-shadow: 0 8px 20px rgba(0,0,0,0.4); }
     .film-frame img { width: 100%; height: 100%; object-fit: cover; }
@@ -312,12 +318,10 @@ export default async function handler(req, res) {
     @keyframes floatF2 { to { transform: translateY(3px) scale(1.03); } }
     @keyframes floatF3 { to { transform: rotate(1deg) translateY(-4px); } }
 
-    /* DP & Light Effects */
     .dp-box { width: 112px; height: 112px; margin: 0 auto 16px; border-radius: 50%; position: relative; padding: 4px; border: 3px solid ${t.accent}; }
     .dp-box img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }
     .tg-badge, .verify-badge { position: absolute; bottom: 2px; right: 2px; width: 28px; height: 28px; border-radius: 50%; background: #0ea5e9; color: #fff; font-size: 13px; font-weight: 900; display: flex; align-items: center; justify-content: center; border: 2.5px solid #fff; }
 
-    /* 4 Distinct Photo Light Animations */
     .dpSweep { overflow: hidden; box-shadow: 0 0 24px ${t.accent}66; }
     .dpSweep::after { content: ''; position: absolute; top: -50%; left: -75%; width: 50%; height: 200%; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.65), transparent); transform: rotate(25deg); animation: sweep 2.6s infinite; }
     @keyframes sweep { 0% { left: -75%; } 60%, 100% { left: 140%; } }
@@ -338,7 +342,6 @@ export default async function handler(req, res) {
     .trust-row { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
     .trust-pill { font-size: 11px; font-weight: 700; padding: 5px 10px; border-radius: 999px; background: rgba(125,125,125,0.1); color: ${t.text}; }
 
-    /* Main CTA Button + 4 Distinct Button Animations */
     .cta-btn { width: 100%; border: none; border-radius: 20px; padding: 14px 16px; background: ${t.btn}; color: #fff; cursor: pointer; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 12px 28px ${t.accent}55; position: relative; overflow: hidden; text-align: left; }
     .cta-left { display: flex; align-items: center; gap: 12px; }
     .cta-icon { width: 38px; height: 38px; border-radius: 12px; background: rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; font-size: 18px; }
@@ -346,7 +349,6 @@ export default async function handler(req, res) {
     .cta-sub { font-size: 11.5px; opacity: 0.9; display: block; margin-top: 1px; }
     .cta-arrow { width: 30px; height: 30px; border-radius: 50%; background: #fff; color: #0f172a; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 14px; }
 
-    /* Button Animations */
     .btnPop { animation: popBeat 1.5s infinite ease-in-out; }
     @keyframes popBeat { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.045); } }
 
@@ -368,7 +370,6 @@ export default async function handler(req, res) {
     .status-line b { color: #10b981; }
     .timer-pill { display: inline-block; margin-top: 10px; padding: 6px 14px; border-radius: 999px; background: rgba(125,125,125,0.1); font-size: 12px; font-weight: 700; }
 
-    /* Extra Layout Cards */
     .paper-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; text-align: left; }
     .p-card { background: rgba(125,125,125,0.07); padding: 10px; border-radius: 12px; }
     .p-card b { display: block; font-size: 11.5px; margin-bottom: 3px; }
@@ -421,7 +422,17 @@ export default async function handler(req, res) {
 
   <script>
     const params = new URLSearchParams(window.location.search);
-    const adName = params.get('utm_content') || params.get('ad') || params.get('utm_campaign') || 'Direct';
+    const ua = navigator.userAgent || '';
+    const rawSrc = (params.get('utm_source') || params.get('placement') || params.get('src') || '').toLowerCase();
+    let socialPlatform = 'Direct';
+    if (rawSrc.includes('ig') || rawSrc.includes('insta') || /Instagram/i.test(ua)) {
+      socialPlatform = 'Instagram';
+    } else if (rawSrc.includes('fb') || rawSrc.includes('face') || /FBAN|FBAV|Facebook/i.test(ua)) {
+      socialPlatform = 'Facebook';
+    }
+    const baseAd = params.get('utm_content') || params.get('ad') || params.get('utm_campaign') || 'Direct';
+    const adName = socialPlatform !== 'Direct' ? baseAd + ' [' + socialPlatform + ']' : baseAd;
+
     const isBot = Boolean(navigator.webdriver);
     const isPreview = ${page.slug === 'preview' ? 'true' : 'false'};
     let preloadedLink = null;
@@ -468,7 +479,6 @@ export default async function handler(req, res) {
       setTimeout(() => { preloadPromise = fetchInviteInBackground(); }, 350);
     }
 
-    // Visual countdown ticker
     const secEl = document.getElementById('secNum');
     if (secEl) {
       let s = 2;
