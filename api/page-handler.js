@@ -37,11 +37,7 @@ export default async function handler(req, res) {
 
     async function sbFetch(path, options = {}) {
       if (!SB_URL || !SB_KEY) return { ok: false, status: 500, data: null };
-      const r = await fetch(`${SB_URL}/rest/v1/${path}`, {
-        ...options,
-        headers: {
-          'apikey': SB_KEY,
-          'Authorization': `Bearer ${SB_KEY}`,
+      const r = await fetch(`${SB_URL}/rest/v1/${path}`, { ...options, headers: { 'apikey': SB_KEY, 'Authorization': `Bearer ${SB_KEY}`,
           'Content-Type': 'application/json',
           ...(options.headers || {})
         }
@@ -54,66 +50,7 @@ export default async function handler(req, res) {
 
     let page = null;
     if (slug) {
-      const pageRes = await sbFetch(`saas_pages?slug=eq.${encodeURIComponent(slug)}&select=*`);
-      page = Array.isArray(pageRes.data) ? pageRes.data[0] : null;
-    }
-
-    if (!page && preview_theme) {
-      page = {
-        slug: 'preview',
-        channel_title: req.query.title || 'KING REJIYA',
-        dp_url: req.query.dp || 'https://ui-avatars.com/api/?name=KR&background=1d4ed8&color=fff&size=256&bold=true',
-        theme_id: Number(preview_theme) || 1,
-        is_active: true,
-        pixel_id: ''
-      };
-    }
-
-    if (!page) {
-      return res.status(404).send('<h2 style="font-family:sans-serif;text-align:center;margin-top:50px;">404 - Page Not Found</h2>');
-    }
-
-    if (!page.is_active) {
-      return res.status(403).send('<h2 style="font-family:sans-serif;text-align:center;margin-top:50px;color:red;">This page has been suspended by Administrator.</h2>');
-    }
-
-    // 1. Human-Only Page View Tracker (Blocks crawlers, headless browsers & automated hits)
-    if (action === 'track_view' && req.method === 'POST' && page.slug !== 'preview') {
-      const { ad_name, human_score } = req.body || {};
-      if (isBotUserAgent(reqUa) || Number(human_score || 0) < 2) {
-        return res.status(200).json({ ok: false, blocked: 'bot_filtered' });
-      }
-      const uniqueViewId = -Math.floor(Date.now() + Math.random() * 100000);
-      await sbFetch('saas_requests', {
-        method: 'POST',
-        body: JSON.stringify([{
-          page_slug: slug,
-          ad_name: String(ad_name || 'Direct').slice(0, 60),
-          user_telegram_id: uniqueViewId,
-          user_full_name: '__VIEW__',
-          user_username: 'PageView'
-        }])
-      }).catch(() => {});
-      return res.status(200).json({ ok: true });
-    }
-
-    // 2. Telegram Join Request Webhook (Verified human join -> Supabase -> Meta CAPI)
-    if (webhook === '1' && req.method === 'POST') {
-      const update = req.body;
-      if (update && update.chat_join_request) {
-        const joinReq = update.chat_join_request;
-        const user = joinReq.from;
-        if (!user || user.is_bot) {
-          return res.status(200).json({ ok: true, ignored: 'tg_bot' });
-        }
-
-        const rawName = joinReq.invite_link?.name || 'Direct';
-        const cleanRaw = rawName.startsWith('AD:') ? rawName.slice(3) : rawName;
-        const [adNamePart, clkKey] = cleanRaw.split('|');
-
-        let clickMeta = {};
-        if (clkKey) {
-          const clkRes = await sbFetch(`saas_clicks?clk_key=eq.${encodeURIComponent(clkKey)}&select=*&limit=1`).catch(() => ({ data: [] }));
+      const pageRes = await sbFetch(`saas_pages?slug=eq.${encodeURIComponent(slug)}&select=*`); page = Array.isArray(pageRes.data) ? pageRes.data[0] : null; }  if (!page && preview_theme) { page = { slug: 'preview', channel_title: req.query.title \vert{}\vert{} 'KING REJIYA', dp_url: req.query.dp \vert{}\vert{} 'https://ui-avatars.com/api/?name=KR&background=1d4ed8&color=fff&size=256&bold=true', theme_id: Number(preview_theme) \vert{}\vert{} 1, is_active: true, pixel_id: '' }; }  if (!page) { return res.status(404).send('<h2 style="font-family:sans-serif;text-align:center;margin-top:50px;">404 - Page Not Found</h2>'); }  if (!page.is_active) { return res.status(403).send('<h2 style="font-family:sans-serif;text-align:center;margin-top:50px;color:red;">This page has been suspended by Administrator.</h2>'); }  // 1. Human-Only Page View Tracker if (action === 'track_view' && req.method === 'POST' && page.slug !== 'preview') { const { ad_name, human_score } = req.body \vert{}\vert{} {}; if (isBotUserAgent(reqUa) \vert{}\vert{} Number(human_score \vert{}\vert{} 0) < 2) { return res.status(200).json({ ok: false, blocked: 'bot_filtered' }); } const uniqueViewId = -Math.floor(Date.now() + Math.random() * 100000); await sbFetch('saas_requests', { method: 'POST', body: JSON.stringify([{ page_slug: slug, ad_name: String(ad_name \vert{}\vert{} 'Direct').slice(0, 120), user_telegram_id: uniqueViewId, user_full_name: '__VIEW__', user_username: 'PageView' }]) }).catch(() => {}); return res.status(200).json({ ok: true }); }  // 2. Telegram Join Request Webhook if (webhook === '1' && req.method === 'POST') { const update = req.body; if (update && update.chat_join_request) { const joinReq = update.chat_join_request; const user = joinReq.from; if (!user \vert{}\vert{} user.is_bot) { return res.status(200).json({ ok: true, ignored: 'tg_bot' }); }  const rawName = joinReq.invite_link?.name \vert{}\vert{} 'Direct'; const cleanRaw = rawName.startsWith('AD:') ? rawName.slice(3) : rawName; const [adNamePart, clkKey] = cleanRaw.split('\vert{}');  let clickMeta = {}; if (clkKey) { const clkRes = await sbFetch(`saas_clicks?clk_key=eq.${encodeURIComponent(clkKey)}&select=*&limit=1`).catch(() => ({ data: [] }));
           if (Array.isArray(clkRes.data) && clkRes.data[0]) {
             clickMeta = clkRes.data[0];
           }
@@ -130,104 +67,15 @@ export default async function handler(req, res) {
           headers: { 'Prefer': 'return=minimal' },
           body: JSON.stringify([{
             page_slug: slug,
-            ad_name: adName,
+            ad_name: adName.slice(0, 120),
             user_telegram_id: user.id,
             user_full_name: [user.first_name, user.last_name].filter(Boolean).join(' '),
-            user_username: user.username ? `@${user.username}` : 'No Username'
-          }])
-        });
-
-        if (!insertRes.ok) {
-          return res.status(200).json({ ok: true, duplicate: true });
-        }
-
-        // High-EMQ Meta CAPI Event Dispatch
-        if (page.pixel_id && page.capi_token) {
-          const userData = { external_id: [String(user.id)] };
-          if (clickMeta.fbp) userData.fbp = clickMeta.fbp;
-          if (clickMeta.fbc) userData.fbc = clickMeta.fbc;
-          if (clickMeta.ip) userData.client_ip_address = clickMeta.ip;
-          if (clickMeta.ua) userData.client_user_agent = clickMeta.ua;
-
-          const nowSec = Math.floor(Date.now() / 1000);
-          const sourceUrl = clickMeta.source_url || `https://${req.headers.host}/p/${slug}`;
-
-          try {
-            await fetch(`https://graph.facebook.com/v19.0/${String(page.pixel_id).trim()}/events?access_token=${String(page.capi_token).trim()}`, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                data: [
-                  {
-                    event_name: 'Subscribe',
-                    event_time: nowSec,
-                    event_id: `sub_${slug}_${user.id}`,
-                    action_source: 'website',
-                    event_source_url: sourceUrl,
-                    user_data: userData,
-                    custom_data: { value: 1.00, currency: 'INR', ad_name: adName, channel: page.channel_title }
-                  },
-                  {
-                    event_name: 'Lead',
-                    event_time: nowSec,
-                    event_id: `lead_${slug}_${user.id}`,
-                    action_source: 'website',
-                    event_source_url: sourceUrl,
-                    user_data: userData,
-                    custom_data: { ad_name: adName, channel: page.channel_title }
-                  }
-                ]
-              })
-            });
-          } catch (e) {}
-        }
-      }
-      return res.status(200).json({ ok: true });
-    }
-
-    // 3. Gesture-Gated Fast Invite Link Generator (Blocks bots from generating invite links)
-    if (action === 'get_invite' && req.method === 'POST') {
-      if (page.slug === 'preview') {
-        return res.status(200).json({ invite_link: 'https://t.me/telegram' });
-      }
-      const { ad_name, fbp, fbc, source_url, is_bot, human_score } = req.body || {};
-      if (is_bot || isBotUserAgent(reqUa) || Number(human_score || 0) < 2) {
-        return res.status(403).json({ error: 'Bot traffic blocked' });
-      }
-
-      const clientIp = (req.headers['x-forwarded-for'] || '').split(',')[0].trim();
-      const clientUa = reqUa;
-
-      let fullAdName = String(ad_name || 'Direct').replace(/\|/g, '').trim();
-      if (!/\[(Instagram|Facebook)\]/i.test(fullAdName)) {
-        if (/Instagram/i.test(clientUa)) fullAdName += ' [Instagram]';
-        else if (/FBAN|FBAV|Facebook/i.test(clientUa)) fullAdName += ' [Facebook]';
-      }
-
-      const shortTgAd = fullAdName.replace(/\s*\[(Instagram|Facebook)\]/i, '').slice(0, 20) || 'Direct';
-      const clkKey = Math.random().toString(36).slice(2, 9);
-
-      try {
-        const [, tgRes] = await Promise.all([
-          sbFetch('saas_clicks', {
-            method: 'POST',
-            body: JSON.stringify([{
-              clk_key: clkKey,
-              page_slug: slug,
-              ad_name: fullAdName.slice(0, 60),
-              fbp: fbp || '',
-              fbc: fbc || '',
-              ip: clientIp,
-              ua: clientUa,
-              source_url: source_url || ''
-            }])
-          }).catch(() => {}),
-          fetch(`https://api.telegram.org/bot${String(page.bot_token).trim()}/createChatInviteLink`, {
+            user_username: user.username ? `@${user.username}` : 'No Username' }]) });  if (!insertRes.ok) { return res.status(200).json({ ok: true, duplicate: true }); }  if (page.pixel_id && page.capi_token) { const userData = { external_id: [String(user.id)] }; if (clickMeta.fbp) userData.fbp = clickMeta.fbp; if (clickMeta.fbc) userData.fbc = clickMeta.fbc; if (clickMeta.ip) userData.client_ip_address = clickMeta.ip; if (clickMeta.ua) userData.client_user_agent = clickMeta.ua;  const nowSec = Math.floor(Date.now() / 1000); const sourceUrl = clickMeta.source_url \vert{}\vert{} `https://${req.headers.host}/p/${slug}`;  try { await fetch(`https://graph.facebook.com/v19.0/${String(page.pixel_id).trim()}/events?access_token=${String(page.capi_token).trim()}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ data: [ { event_name: 'Subscribe', event_time: nowSec, event_id: `sub_${slug}_${user.id}`, action_source: 'website', event_source_url: sourceUrl, user_data: userData, custom_data: { value: 1.00, currency: 'INR', ad_name: adName, channel: page.channel_title } }, { event_name: 'Lead', event_time: nowSec, event_id: `lead_${slug}_${user.id}`, action_source: 'website', event_source_url: sourceUrl, user_data: userData, custom_data: { ad_name: adName, channel: page.channel_title } } ] }) }); } catch (e) {} } } return res.status(200).json({ ok: true }); }  // 3. Gesture-Gated Fast Invite Link Generator if (action === 'get_invite' && req.method === 'POST') { if (page.slug === 'preview') { return res.status(200).json({ invite_link: 'https://t.me/telegram' }); } const { ad_name, fbp, fbc, source_url, is_bot, human_score } = req.body \vert{}\vert{} {}; if (is_bot \vert{}\vert{} isBotUserAgent(reqUa) \vert{}\vert{} Number(human_score \vert{}\vert{} 0) < 2) { return res.status(403).json({ error: 'Bot traffic blocked' }); }  const clientIp = (req.headers['x-forwarded-for'] \vert{}\vert{} '').split(',')[0].trim(); const clientUa = reqUa;  let fullAdName = String(ad_name \vert{}\vert{} 'Direct').replace(/\Vert{}/g, '').trim(); if (!/\[(Instagram\vert{}Facebook)\]/i.test(fullAdName)) { if (/Instagram/i.test(clientUa)) fullAdName += ' [Instagram]'; else if (/FBAN\vert{}FBAV\vert{}Facebook/i.test(clientUa)) fullAdName += ' [Facebook]'; }  const cleanParts = fullAdName.replace(/\s*\[(Instagram\vert{}Facebook)\]/i, '').split('::'); const shortTgAd = (cleanParts[cleanParts.length - 1] \vert{}\vert{} 'Direct').slice(0, 20); const clkKey = Math.random().toString(36).slice(2, 9);  try { const [, tgRes] = await Promise.all([ sbFetch('saas_clicks', { method: 'POST', body: JSON.stringify([{ clk_key: clkKey, page_slug: slug, ad_name: fullAdName.slice(0, 120), fbp: fbp \vert{}\vert{} '', fbc: fbc \vert{}\vert{} '', ip: clientIp, ua: clientUa, source_url: source_url \vert{}\vert{} '' }]) }).catch(() => {}), fetch(`https://api.telegram.org/bot${String(page.bot_token).trim()}/createChatInviteLink`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               chat_id: page.channel_id,
-              name: `AD:${shortTgAd}|${clkKey}`.slice(0, 32),
+              name: `AD:${shortTgAd}\vert{}${clkKey}`.slice(0, 32),
               creates_join_request: true
             })
           })
@@ -243,7 +91,7 @@ export default async function handler(req, res) {
       }
     }
 
-    // 4. Safe Auto-Refresh Telegram Channel DP (with 2.5s timeout)
+    // 4. Safe Auto-Refresh Telegram Channel DP
     let liveDpUrl = String(page.dp_url || '').trim();
     const botTok = String(page.bot_token || '').trim();
     const chanId = String(page.channel_id || '').trim();
@@ -261,23 +109,7 @@ export default async function handler(req, res) {
             const freshUrl = `https://api.telegram.org/file/bot${botTok}/${fileData.result.file_path}`;
             if (freshUrl !== liveDpUrl) {
               liveDpUrl = freshUrl;
-              sbFetch(`saas_pages?slug=eq.${encodeURIComponent(page.slug)}`, {
-                method: 'PATCH',
-                body: JSON.stringify({ dp_url: freshUrl })
-              }).catch(() => {});
-            }
-          }
-        }
-      } catch (e) {
-      } finally {
-        clearTimeout(timer);
-      }
-    }
-
-    const activeThemeId = Number(preview_theme || page.theme_id) || 1;
-    const t = THEMES[activeThemeId] || THEMES[1];
-    const safeTitle = String(page.channel_title || 'Telegram Channel');
-    const fallbackAvatar = `https://ui-avatars.com/api/?name=${encodeURIComponent(safeTitle)}&background=1d4ed8&color=fff&bold=true&size=256`;
+              sbFetch(`saas_pages?slug=eq.${encodeURIComponent(page.slug)}`, { method: 'PATCH', body: JSON.stringify({ dp_url: freshUrl }) }).catch(() => {}); } } } } catch (e) { } finally { clearTimeout(timer); } }  const activeThemeId = Number(preview_theme \vert{}\vert{} page.theme_id) \vert{}\vert{} 1; const t = THEMES[activeThemeId] \vert{}\vert{} THEMES[1]; const safeTitle = String(page.channel_title \vert{}\vert{} 'Telegram Channel'); const fallbackAvatar = `https://ui-avatars.com/api/?name=${encodeURIComponent(safeTitle)}&background=1d4ed8&color=fff&bold=true&size=256`;
     const dpSrc = liveDpUrl || fallbackAvatar;
 
     let topHeaderHtml = '';
@@ -480,8 +312,18 @@ export default async function handler(req, res) {
     } else if (rawSrc.includes('fb') || rawSrc.includes('face') || /FBAN|FBAV|Facebook/i.test(ua)) {
       socialPlatform = 'Facebook';
     }
-    const baseAd = params.get('utm_content') || params.get('ad') || params.get('utm_campaign') || 'Direct';
-    const adName = socialPlatform !== 'Direct' ? baseAd + ' [' + socialPlatform + ']' : baseAd;
+
+    const campParam = (params.get('utm_campaign') || params.get('campaign') || '').trim();
+    const adParam = (params.get('utm_content') || params.get('ad') || '').trim();
+    let baseTag = 'Direct';
+    if (campParam && adParam) {
+      baseTag = campParam + '::' + adParam;
+    } else if (campParam) {
+      baseTag = campParam + '::Default Ad';
+    } else if (adParam) {
+      baseTag = adParam;
+    }
+    const adName = socialPlatform !== 'Direct' ? baseTag + ' [' + socialPlatform + ']' : baseTag;
 
     const isHeadless = Boolean(navigator.webdriver) || !navigator.languages || navigator.languages.length === 0;
     const isPreview = ${page.slug === 'preview' ? 'true' : 'false'};
@@ -540,7 +382,6 @@ export default async function handler(req, res) {
       fetchInviteInBackground();
     }
 
-    // Trigger preload & view logging on first real human touch/scroll/pointer, or after 900ms real dwell time
     ['touchstart', 'pointerdown', 'scroll', 'mousemove'].forEach(evt => {
       window.addEventListener(evt, verifyHumanAndPreload, { once: true, passive: true });
     });
