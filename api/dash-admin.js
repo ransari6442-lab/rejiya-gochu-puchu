@@ -23,15 +23,40 @@ export default async function handler(req, res) {
     return { ok: r.ok, status: r.status, data };
   }
 
-  function normalizeAdName(raw) {
-    if (!raw) return 'Direct';
-    let name = String(raw).trim();
+  function parseTrackingMeta(raw) {
+    if (!raw) return { campaign: 'Direct / Unassigned', ad: 'Direct', source: 'Direct' };
+    let str = String(raw).trim();
     try {
-      name = decodeURIComponent(name.replace(/\+/g, ' '));
+      str = decodeURIComponent(str.replace(/\+/g, ' '));
     } catch (e) {
-      name = name.replace(/\+/g, ' ');
+      str = str.replace(/\+/g, ' ');
     }
-    return name.replace(/\s+/g, ' ').trim() || 'Direct';
+
+    let source = 'Direct';
+    const match = str.match(/\[(Instagram|Facebook)\]/i);
+    if (match) {
+      source = match[1].toLowerCase() === 'instagram' ? 'Instagram' : 'Facebook';
+      str = str.replace(match[0], '');
+    } else if (/\b(ig|instagram)\b/i.test(str)) {
+      source = 'Instagram';
+    } else if (/\b(fb|facebook)\b/i.test(str)) {
+      source = 'Facebook';
+    }
+
+    str = str.replace(/\s+/g, ' ').trim();
+    if (!str || str.toLowerCase() === 'direct') {
+      return { campaign: 'Direct / Organic', ad: 'Direct', source };
+    }
+
+    if (str.includes('::')) {
+      const [campPart, ...adParts] = str.split('::');
+      const campaign = campPart.trim() || 'Direct / Organic';
+      const ad = adParts.join('::').trim() || 'Default Ad';
+      return { campaign, ad, source };
+    }
+
+    // Legacy single-tag entries before Campaign::Ad split
+    return { campaign: str, ad: str, source };
   }
 
   function extractClientPass(p) {
@@ -46,7 +71,6 @@ export default async function handler(req, res) {
     ).trim();
   }
 
-  // API Mode: Login & Fetch Dashboard Data
   if (req.method === 'POST') {
     const { password, slug } = req.body || {};
     const cleanPass = String(password || '').trim();
@@ -97,7 +121,6 @@ export default async function handler(req, res) {
       });
     }
 
-    // Fetch without strict column-name assumptions so schema differences never return empty
     const [reqRes, clkRes] = await Promise.all([
       sbFetch('saas_requests?select=*&limit=5000'),
       sbFetch('saas_clicks?select=*&limit=5000').catch(() => ({ data: [] }))
@@ -121,10 +144,13 @@ export default async function handler(req, res) {
       const ts = r.created_at || r.joined_at || r.timestamp || r.inserted_at || new Date().toISOString();
       const rawName = r.user_full_name || r.full_name || r.name || 'Telegram User';
       const isView = rawName === '__VIEW__' || r.user_username === 'PageView';
+      const parsed = parseTrackingMeta(r.ad_name || r.utm_content || r.campaign_name);
       return {
         id: r.id,
         type: isView ? 'view' : 'join',
-        ad_name: normalizeAdName(r.ad_name || r.utm_content || r.campaign_name),
+        campaign_name: parsed.campaign,
+        ad_name: parsed.ad,
+        source: parsed.source,
         user_telegram_id: r.user_telegram_id || r.telegram_id || r.user_id || '',
         user_full_name: rawName,
         user_username: r.user_username || r.username || 'No Username',
@@ -132,10 +158,15 @@ export default async function handler(req, res) {
       };
     }).sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
 
-    const tapEvents = clicks.map(c => ({
-      ad_name: normalizeAdName(c.ad_name),
-      created_at: c.created_at || c.timestamp || new Date().toISOString()
-    }));
+    const tapEvents = clicks.map(c => {
+      const parsed = parseTrackingMeta(c.ad_name);
+      return {
+        campaign_name: parsed.campaign,
+        ad_name: parsed.ad,
+        source: parsed.source,
+        created_at: c.created_at || c.timestamp || new Date().toISOString()
+      };
+    });
 
     return res.status(200).json({
       ok: true,
@@ -153,7 +184,6 @@ export default async function handler(req, res) {
     });
   }
 
-  // HTML View
   const html = `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -257,11 +287,14 @@ export default async function handler(req, res) {
     .sec-sub { font-size: 12px; color: var(--muted); margin-bottom: 14px; }
 
     .ad-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    .ad-table th { text-align: left; font-size: 11px; color: var(--muted); text-transform: uppercase; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+    .ad-table th { text-align: left; font-size: 10.5px; color: var(--muted); text-transform: uppercase; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
     .ad-table th:not(:first-child), .ad-table td:not(:first-child) { text-align: right; }
-    .ad-table td { padding: 10px 0; border-bottom: 1px solid var(--border); font-weight: 600; }
+    .ad-table td { padding: 10px 0; border-bottom: 1px solid var(--border); font-weight: 600; vertical-align: middle; }
     .ad-table tr:last-child td { border-bottom: none; }
-    .badge-join { background: #ecfdf5; color: #059669; padding: 3px 9px; border-radius: 999px; font-weight: 800; font-size: 12px; }
+    .badge-join { background: #ecfdf5; color: #059669; padding: 3px 9px; border-radius: 999px; font-weight: 800; font-size: 12px; display: inline-block; }
+    .badge-camp { background: #eef2ff; color: #4338ca; padding: 3px 9px; border-radius: 999px; font-weight: 800; font-size: 12px; display: inline-block; }
+    body.dark .badge-camp { background: rgba(99,102,241,0.2); color: #a5b4fc; }
+    .sub-camp-tag { display: block; font-size: 10.5px; color: var(--muted); font-weight: 500; margin-top: 2px; }
 
     .left-card { background: var(--card-soft); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; border-left-width: 4px; }
     .left-green { border-left-color: var(--green-bright); }
@@ -274,10 +307,17 @@ export default async function handler(req, res) {
 
     .member-row { display: flex; justify-content: space-between; align-items: center; padding: 11px 0; border-bottom: 1px solid var(--border); gap: 8px; }
     .member-row:last-child { border-bottom: none; }
-    .m-name { font-size: 13.5px; font-weight: 700; }
-    .m-meta { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .m-name { font-size: 13.5px; font-weight: 700; display: flex; align-items: center; flex-wrap: wrap; gap: 5px; }
+    .m-meta { font-size: 11.5px; color: var(--muted); margin-top: 3px; line-height: 1.4; }
     .copy-mini { background: var(--card-soft); border: 1px solid var(--border); color: var(--indigo); padding: 5px 10px; border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap; }
     body.dark .copy-mini { color: #93c5fd; }
+
+    .src-badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 800; }
+    .src-ig { background: linear-gradient(45deg, #fdf2f8, #fce7f3); color: #db2777; border: 1px solid #fbcfe8; }
+    .src-fb { background: #eff6ff; color: #1877f2; border: 1px solid #bfdbfe; }
+    .src-dir { background: var(--card-soft); color: var(--muted); border: 1px solid var(--border); }
+    body.dark .src-ig { background: rgba(219,39,119,0.18); color: #f472b6; border-color: rgba(244,114,182,0.3); }
+    body.dark .src-fb { background: rgba(24,119,242,0.18); color: #60a5fa; border-color: rgba(96,165,250,0.3); }
   </style>
 </head>
 <body>
@@ -368,7 +408,7 @@ export default async function handler(req, res) {
         <div class="stat-card top-cyan">
           <div class="stat-title">INVITE LINKS READY</div>
           <div id="cardTappedJoin" class="stat-val val-cyan">0</div>
-          <div class="stat-foot">Preloaded for instant open</div>
+          <div class="stat-foot">Human-verified preloads</div>
         </div>
         <div class="stat-card top-red">
           <div class="stat-title">VISITED, NOT JOINED</div>
@@ -388,15 +428,33 @@ export default async function handler(req, res) {
         </div>
       </div>
 
+      <!-- NEW: Meta-Style Campaign-Wise Breakdown -->
       <div class="section-card">
-        <div class="sec-head">📢 Ad-Wise Performance</div>
-        <div class="sec-sub">Merged clean ad names · verified join requests only</div>
+        <div class="sec-head">📊 Campaign-Wise Performance</div>
+        <div class="sec-sub">Total visits, join rate & verified requests per Meta campaign</div>
         <table class="ad-table">
           <thead>
             <tr>
-              <th>Campaign / Ad Name</th>
+              <th>Campaign Name</th>
               <th>Visits</th>
-              <th>Joins</th>
+              <th>Rate</th>
+              <th>Requests</th>
+            </tr>
+          </thead>
+          <tbody id="campaignTableBody"></tbody>
+        </table>
+      </div>
+
+      <!-- Ad-Wise Breakdown -->
+      <div class="section-card">
+        <div class="sec-head">📢 Ad-Wise Performance</div>
+        <div class="sec-sub">Individual ad creatives inside each campaign</div>
+        <table class="ad-table">
+          <thead>
+            <tr>
+              <th>Ad Name</th>
+              <th>Visits</th>
+              <th>Requests</th>
             </tr>
           </thead>
           <tbody id="adTableBody"></tbody>
@@ -406,7 +464,7 @@ export default async function handler(req, res) {
       <div class="section-card">
         <div class="sec-head">Channel tracking <span style="font-size:12px;font-weight:500;color:var(--muted);">people who came from your ads</span></div>
         <div style="margin-top:12px;">
-          <input type="text" id="searchInput" class="search-box" placeholder="Search ID, username, name, ad..." oninput="renderMembers()">
+          <input type="text" id="searchInput" class="search-box" placeholder="Search campaign, ad, ID, username, Instagram, Facebook..." oninput="renderMembers()">
           <button class="csv-btn" onclick="downloadCSV()">📥 CSV</button>
         </div>
 
@@ -511,7 +569,7 @@ export default async function handler(req, res) {
 
     function copyClientCreds() {
       const origin = window.location.origin;
-      const text = 'Ad Link: ' + origin + '/p/' + activeSlug + '?utm_campaign={{campaign.name}}&utm_content={{ad.name}}\\nStats Dashboard: ' + origin + '/dash?slug=' + activeSlug + '\\nPassword: ' + currentClientPass;
+      const text = 'Ad Link: ' + origin + '/p/' + activeSlug + '?utm_source={{site_source_name}}&utm_campaign={{campaign.name}}&utm_content={{ad.name}}\\nStats Dashboard: ' + origin + '/dash?slug=' + activeSlug + '\\nPassword: ' + currentClientPass;
       navigator.clipboard.writeText(text);
       const btn = document.getElementById('copyClientBtn');
       btn.textContent = 'Copied!';
@@ -597,6 +655,16 @@ export default async function handler(req, res) {
       renderDashboard();
     }
 
+    function getSourceBadgeHtml(src) {
+      if (src === 'Instagram') {
+        return '<span class="src-badge src-ig"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor"/></svg> Instagram</span>';
+      }
+      if (src === 'Facebook') {
+        return '<span class="src-badge src-fb"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z"/></svg> Facebook</span>';
+      }
+      return '<span class="src-badge src-dir">Direct</span>';
+    }
+
     function renderDashboard() {
       const todayEv = filterByRange(allEvents, 'today');
       const todayAdJoins = todayEv.filter(e => e.type === 'join' && e.ad_name !== 'Direct').length;
@@ -638,18 +706,51 @@ export default async function handler(req, res) {
       document.getElementById('trkVisits').textContent = totalVisits;
       document.getElementById('trkNotJoined').textContent = notJoinedCount;
 
-      const map = {};
+      // 1. Build Campaign-Wise Table
+      const campMap = {};
       ev.forEach(e => {
-        const key = e.ad_name || 'Direct';
-        if (!map[key]) map[key] = { views: 0, joins: 0 };
-        if (e.type === 'view') map[key].views++;
-        if (e.type === 'join') map[key].joins++;
+        const cKey = e.campaign_name || 'Direct / Organic';
+        if (!campMap[cKey]) campMap[cKey] = { views: 0, joins: 0 };
+        if (e.type === 'view') campMap[cKey].views++;
+        if (e.type === 'join') campMap[cKey].joins++;
       });
-      const sortedAds = Object.entries(map).sort((a, b) => b[1].joins - a[1].joins || b[1].views - a[1].views);
+      const sortedCamps = Object.entries(campMap).sort((a, b) => b[1].joins - a[1].joins || b[1].views - a[1].views);
+      const campBody = document.getElementById('campaignTableBody');
+      campBody.innerHTML = sortedCamps.length
+        ? sortedCamps.map(([cName, st]) => {
+            const vCount = Math.max(st.views, st.joins);
+            const rate = vCount > 0 ? Math.round((st.joins / vCount) * 100) + '%' : '—';
+            return \`<tr>
+              <td><b>\${escapeHtml(cName)}</b></td>
+              <td>\${vCount}</td>
+              <td style="color:var(--muted);font-size:12px;">\${rate}</td>
+              <td><span class="badge-camp">\${st.joins}</span></td>
+            </tr>\`;
+          }).join('')
+        : '<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:14px 0;">No campaign activity in this period</td></tr>';
+
+      // 2. Build Ad-Wise Table
+      const adMap = {};
+      ev.forEach(e => {
+        const aKey = e.ad_name || 'Direct';
+        const cKey = e.campaign_name || 'Direct / Organic';
+        const combo = cKey + '||' + aKey;
+        if (!adMap[combo]) adMap[combo] = { ad: aKey, camp: cKey, views: 0, joins: 0 };
+        if (e.type === 'view') adMap[combo].views++;
+        if (e.type === 'join') adMap[combo].joins++;
+      });
+      const sortedAds = Object.values(adMap).sort((a, b) => b.joins - a.joins || b.views - a.views);
       const tbody = document.getElementById('adTableBody');
       tbody.innerHTML = sortedAds.length
-        ? sortedAds.map(([name, st]) => \`<tr><td>\${escapeHtml(name)}</td><td>\${Math.max(st.views, st.joins)}</td><td><span class="badge-join">\${st.joins}</span></td></tr>\`).join('')
-        : '<tr><td colspan="3" style="text-align:center;color:var(--muted);padding:14px 0;">No activity in this period</td></tr>';
+        ? sortedAds.map(st => \`<tr>
+            <td>
+              <div>\${escapeHtml(st.ad)}</div>
+              \${st.camp !== st.ad ? \`<span class="sub-camp-tag">Campaign: \${escapeHtml(st.camp)}</span>\` : ''}
+            </td>
+            <td>\${Math.max(st.views, st.joins)}</td>
+            <td><span class="badge-join">\${st.joins}</span></td>
+          </tr>\`).join('')
+        : '<tr><td colspan="3" style="text-align:center;color:var(--muted);padding:14px 0;">No ad activity in this period</td></tr>';
 
       renderMembers();
     }
@@ -662,7 +763,9 @@ export default async function handler(req, res) {
             (j.user_full_name || '').toLowerCase().includes(q) ||
             (j.user_username || '').toLowerCase().includes(q) ||
             String(j.user_telegram_id || '').includes(q) ||
-            (j.ad_name || '').toLowerCase().includes(q)
+            (j.campaign_name || '').toLowerCase().includes(q) ||
+            (j.ad_name || '').toLowerCase().includes(q) ||
+            (j.source || '').toLowerCase().includes(q)
           )
         : joins;
 
@@ -677,8 +780,12 @@ export default async function handler(req, res) {
         const copyVal = m.user_username && m.user_username !== 'No Username' ? m.user_username : String(m.user_telegram_id);
         return \`<div class="member-row">
           <div>
-            <div class="m-name">\${escapeHtml(m.user_full_name)} <span style="font-weight:500;color:var(--muted);font-size:12px;">(\${escapeHtml(m.user_username)})</span></div>
-            <div class="m-meta">Ad: <b>\${escapeHtml(m.ad_name)}</b> · ID: \${m.user_telegram_id} · \${timeStr}</div>
+            <div class="m-name">
+              <span>\${escapeHtml(m.user_full_name)}</span>
+              <span style="font-weight:500;color:var(--muted);font-size:12px;">(\${escapeHtml(m.user_username)})</span>
+              \${getSourceBadgeHtml(m.source)}
+            </div>
+            <div class="m-meta">Campaign: <b>\${escapeHtml(m.campaign_name)}</b> · Ad: <b>\${escapeHtml(m.ad_name)}</b><br>ID: \${m.user_telegram_id} · \${timeStr}</div>
           </div>
           <button class="copy-mini" onclick="copyText('\${escapeHtml(copyVal)}', this)">Copy</button>
         </div>\`;
@@ -694,15 +801,15 @@ export default async function handler(req, res) {
 
     function downloadCSV() {
       const joins = filterByRange(allEvents, currentRange).filter(e => e.type === 'join');
-      const lines = ['Name,Username,Telegram_ID,Ad_Name,Time_IST'];
+      const lines = ['Name,Username,Platform,Campaign_Name,Ad_Name,Telegram_ID,Time_IST'];
       joins.forEach(m => {
         const t = new Date(m.created_at).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }).replace(/,/g, '');
-        lines.push(\`"\${(m.user_full_name || '').replace(/"/g, '')}","\${m.user_username}","\${m.user_telegram_id}","\${m.ad_name}","\${t}"\`);
+        lines.push(\`"\${(m.user_full_name || '').replace(/"/g, '')}","\${m.user_username}","\${m.source}","\${m.campaign_name}","\${m.ad_name}","\${m.user_telegram_id}","\${t}"\`);
       });
       const blob = new Blob([lines.join('\\n')], { type: 'text/csv' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = 'ad_joins_' + currentRange + '.csv';
+      a.download = 'campaign_joins_' + currentRange + '.csv';
       a.click();
     }
 
