@@ -1,20 +1,26 @@
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
-  const { bot_token, channel_id } = req.body;
+  const body = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
+  const bot_token = body.bot_token || body.botToken || body.token;
+  const channel_id = body.channel_id || body.channelId || body.chat_id;
+
   if (!bot_token || !channel_id) {
     return res.status(400).json({ error: 'Bot Token और Channel ID दोनों ज़रूरी हैं' });
   }
 
   try {
-    const cleanToken = bot_token.trim();
-    const cleanChannelId = channel_id.trim();
+    const cleanToken = String(bot_token).trim().replace(/^bot/i, '');
+    const cleanChannelId = String(channel_id).trim();
 
     const chatRes = await fetch(`https://api.telegram.org/bot${cleanToken}/getChat?chat_id=${encodeURIComponent(cleanChannelId)}`);
     const chatData = await chatRes.json();
 
     if (!chatData.ok) {
-      return res.status(400).json({ error: 'चैनल नहीं मिला! चेक करें कि बॉट उस चैनल में Admin है या नहीं।' });
+      return res.status(400).json({
+        error: `Telegram Error (${chatData.error_code}): ${chatData.description}`,
+        telegram_raw: chatData
+      });
     }
 
     const chat = chatData.result;
@@ -71,6 +77,6 @@ export default async function handler(req, res) {
       dp_url
     });
   } catch (err) {
-    return res.status(500).json({ error: 'Telegram सर्वर से कनेक्ट नहीं हो पाया' });
+    return res.status(500).json({ error: 'Telegram सर्वर से कनेक्ट नहीं हो पाया: ' + err.message });
   }
 }
