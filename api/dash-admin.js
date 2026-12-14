@@ -1,273 +1,210 @@
-const THE_HTML = `<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Ad Stats & Channel Tracking</title>
-  <style>
-    :root { --bg:#eef1f6; --card:#ffffff; --card-soft:#f6f8fc; --text:#0f172a; --muted:#64748b; --border:#e2e8f0; --royal:#17208a; --indigo:#3b38d0; --green:#059669; --green-bright:#10b981; --red:#e11d48; --cyan:#0284c7; --purple:#7c3aed; }
-    body.dark { --bg:#0b1120; --card:#131c31; --card-soft:#19243d; --text:#f1f5f9; --muted:#94a3b8; --border:#24324d; }
-    * { box-sizing:border-box; margin:0; padding:0; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; }
-    body { background:var(--bg); color:var(--text); min-height:100vh; padding:14px; }
-    .wrap { max-width:540px; margin:0 auto; padding-bottom:40px; }
-    .login-card { background:var(--card); border:1px solid var(--border); border-radius:22px; padding:32px 22px; margin-top:60px; text-align:center; }
-    .login-card h2 { font-size:21px; font-weight:800; margin-bottom:6px; }
-    .login-card p { font-size:13px; color:var(--muted); margin-bottom:20px; }
-    .login-input { width:100%; padding:14px 16px; border-radius:14px; border:1.5px solid var(--border); background:var(--card-soft); color:var(--text); font-size:15px; margin-bottom:14px; outline:none; }
-    .btn-primary { width:100%; padding:14px; border:none; border-radius:14px; background:var(--indigo); color:#fff; font-size:15px; font-weight:700; cursor:pointer; }
-    .err { color:var(--red); font-size:13px; margin-top:10px; }
-    .top-bar { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px; flex-wrap:wrap; }
-    .brand-title { font-size:15px; font-weight:800; display:flex; align-items:center; gap:8px; }
-    .brand-title img { width:28px; height:28px; border-radius:50%; object-fit:cover; }
-    .page-switcher { padding:6px 10px; border-radius:10px; border:1px solid var(--border); background:var(--card); color:var(--text); font-size:12px; font-weight:700; }
-    .admin-key-bar { background:var(--card); border:1px dashed var(--indigo); border-radius:12px; padding:9px 12px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:12px; }
-    .clock-box { margin-bottom:12px; }
-    .clock-time { font-size:24px; font-weight:800; }
-    .clock-tz { font-size:12px; color:var(--muted); display:flex; align-items:center; gap:6px; }
-    .dot-green { width:8px; height:8px; border-radius:50%; background:var(--green-bright); display:inline-block; }
-    .pill-row { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
-    .pill-btn { background:var(--card); border:1px solid var(--border); color:var(--text); padding:8px 13px; border-radius:999px; font-size:12.5px; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; gap:6px; text-decoration:none; }
-    .live-banner { background:linear-gradient(135deg,#17208a,#1f2ba8); color:#fff; border-radius:18px; padding:14px 16px; margin-bottom:14px; }
-    .live-top { display:flex; align-items:center; gap:8px; font-size:13.5px; font-weight:700; flex-wrap:wrap; }
-    .live-badge { background:rgba(16,185,129,0.2); color:#34d399; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:800; }
-    .range-tabs { display:flex; gap:6px; overflow-x:auto; margin-bottom:14px; }
-    .range-tab { padding:8px 14px; border-radius:999px; border:none; background:transparent; color:var(--muted); font-size:13px; font-weight:700; cursor:pointer; }
-    .range-tab.active { background:var(--indigo); color:#fff; }
-    .hero-card { background:linear-gradient(145deg,#161f85,#222eb3); color:#fff; border-radius:22px; padding:22px 20px; margin-bottom:14px; }
-    .hero-num { font-size:44px; font-weight:900; color:#10b981; margin:6px 0; }
-    .hero-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; border-top:1px solid rgba(255,255,255,0.14); padding-top:14px; margin-top:14px; }
-    .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px; }
-    .stat-card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:14px; }
-    .stat-title { font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase; }
-    .stat-val { font-size:24px; font-weight:800; margin-top:4px; }
-    .section-card { background:var(--card); border:1px solid var(--border); border-radius:20px; padding:18px 16px; margin-bottom:14px; }
-    .sec-head { font-size:16px; font-weight:800; margin-bottom:4px; }
-    .sec-sub { font-size:12px; color:var(--muted); margin-bottom:12px; }
-    .ad-table { width:100%; border-collapse:collapse; font-size:13px; }
-    .ad-table th { text-align:left; font-size:10.5px; color:var(--muted); padding-bottom:8px; border-bottom:1px solid var(--border); }
-    .ad-table th:not(:first-child), .ad-table td:not(:first-child) { text-align:right; }
-    .ad-table td { padding:10px 0; border-bottom:1px solid var(--border); font-weight:600; }
-    .badge-join { background:#ecfdf5; color:#059669; padding:3px 9px; border-radius:999px; font-weight:800; font-size:11.5px; display:inline-block; }
-    .badge-camp { background:#eef2ff; color:#4338ca; padding:3px 8px; border-radius:8px; font-weight:800; font-size:11px; display:inline-block; }
-    .search-box { width:100%; padding:11px 14px; border-radius:12px; border:1px solid var(--border); background:var(--card-soft); color:var(--text); font-size:13.5px; margin-bottom:10px; }
-    .member-row { display:flex; justify-content:space-between; align-items:flex-start; padding:12px 0; border-bottom:1px solid var(--border); gap:8px; }
-    .m-name { font-size:13.5px; font-weight:700; }
-    .m-camp-line { margin-top:5px; display:flex; flex-wrap:wrap; gap:5px; }
-    .m-meta { font-size:11.5px; color:var(--muted); margin-top:4px; }
-    .copy-mini { background:var(--card-soft); border:1px solid var(--border); color:var(--indigo); padding:5px 10px; border-radius:8px; font-size:11px; font-weight:700; cursor:pointer; }
-    .bot-tool-row { display:flex; gap:8px; margin-top:10px; }
-    .bot-tool-row input { flex:1; padding:10px 12px; border-radius:10px; border:1px solid var(--border); background:var(--card-soft); color:var(--text); }
-    .btn-sm { padding:10px 14px; border-radius:10px; border:none; background:var(--indigo); color:#fff; font-size:12px; font-weight:700; cursor:pointer; }
-    .btn-danger { background:var(--red); }
-  </style>
-</head>
-<body>
-  <div class="wrap">
-    <div id="loginBox" class="login-card">
-      <h2>📊 Channel Ad Stats</h2>
-      <p>Enter your dashboard password to view live verified joins</p>
-      <input type="password" id="passInput" class="login-input" placeholder="Enter Dashboard Password" onkeydown="if(event.key==='Enter') doLogin()">
-      <button class="btn-primary" onclick="doLogin()">Open Dashboard →</button>
-      <div id="loginErr" class="err"></div>
-    </div>
+export default async function handler(req, res) {
+  try {
+    const SB_URL = (process.env.SUPABASE_URL || '').trim().replace(/\/$/, '');
+    const SB_KEY = (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
+    const MASTER_PASSWORDS = [
+      process.env.MASTER_ADMIN_PASSWORD,
+      process.env.ADMIN_PASSWORD,
+      process.env.DASH_PASSWORD
+    ].map(v => String(v || '').trim()).filter(Boolean);
 
-    <div id="dashBox" style="display:none;">
-      <div class="top-bar">
-        <div class="brand-title"><img id="chanDp" src="" alt=""><span id="chanTitle">Channel</span></div>
-        <select id="pageSelect" class="page-switcher" style="display:none;" onchange="switchSlug(this.value)"></select>
-      </div>
-      <div id="adminKeyBar" class="admin-key-bar" style="display:none;">
-        <div>🔑 Client Pass: <b id="clientPassLabel">—</b></div>
-        <button id="copyClientBtn" class="copy-mini" onclick="copyClientCreds()">Copy Link + Pass</button>
-      </div>
-      <div class="clock-box">
-        <div id="liveClock" class="clock-time">00:00:00</div>
-        <div class="clock-tz"><span class="dot-green"></span> Asia/Kolkata</div>
-      </div>
-      <div class="pill-row">
-        <a id="chanLinkBtn" href="#" target="_blank" class="pill-btn">✈️ Channel</a>
-        <button class="pill-btn" onclick="manualRefresh()">↻ Refresh</button>
-        <button class="pill-btn" onclick="toggleTheme()">🌓 Theme</button>
-        <button class="pill-btn" onclick="doLogout()">🚪 Log out</button>
-      </div>
-      <div class="live-banner">
-        <div class="live-top"><span class="live-badge">LIVE</span><span><b id="liveTodayJoins">0</b> ad joins today</span><span>•</span><span><b id="liveTodayVisits">0</b> visits today</span></div>
-      </div>
-      <div class="range-tabs">
-        <button class="range-tab active" onclick="setRange('today', this)">Today</button>
-        <button class="range-tab" onclick="setRange('yesterday', this)">Yesterday</button>
-        <button class="range-tab" onclick="setRange('7d', this)">7 days</button>
-        <button class="range-tab" onclick="setRange('30d', this)">30 days</button>
-      </div>
-      <div class="hero-card">
-        <div style="font-size:11px;font-weight:700;opacity:0.8;">TOTAL AD JOINS</div>
-        <div id="heroAdJoins" class="hero-num">0</div>
-        <div class="hero-grid">
-          <div><div style="font-size:11px;opacity:0.8;">Visits</div><div id="heroVisits" style="font-size:18px;font-weight:800;">0</div></div>
-          <div><div style="font-size:11px;opacity:0.8;">Join Rate</div><div id="heroRate" style="font-size:18px;font-weight:800;">0%</div></div>
-          <div><div style="font-size:11px;opacity:0.8;">Bot Links</div><div id="heroBotLinks" style="font-size:18px;font-weight:800;">0</div></div>
-        </div>
-      </div>
-      <div class="grid-2">
-        <div class="stat-card"><div class="stat-title">Today Joins</div><div id="statToday" class="stat-val" style="color:var(--green);">0</div></div>
-        <div class="stat-card"><div class="stat-title">Yesterday</div><div id="statYesterday" class="stat-val" style="color:var(--indigo);">0</div></div>
-        <div class="stat-card"><div class="stat-title">7 Days</div><div id="stat7d" class="stat-val" style="color:var(--cyan);">0</div></div>
-        <div class="stat-card"><div class="stat-title">30 Days</div><div id="stat30d" class="stat-val" style="color:var(--red);">0</div></div>
-      </div>
-      <div class="section-card">
-        <div class="sec-head">📢 Campaign Breakdown</div>
-        <table class="ad-table"><thead><tr><th>Campaign</th><th>Clicks</th><th>Joins</th></tr></thead><tbody id="campTableBody"></tbody></table>
-      </div>
-      <div class="section-card">
-        <div class="sec-head">🎯 Ad Breakdown</div>
-        <table class="ad-table"><thead><tr><th>Ad & Campaign</th><th>Clicks</th><th>Joins</th></tr></thead><tbody id="adTableBody"></tbody></table>
-      </div>
-      <div class="section-card">
-        <div class="sec-head">👥 Verified Join Requests</div>
-        <input type="text" id="searchInput" class="search-box" placeholder="Search member, campaign, or ad..." oninput="renderAll()">
-        <div id="memberList"></div>
-      </div>
-      <div class="section-card">
-        <div class="sec-head">🤖 Bot Links & Token Control</div>
-        <div class="sec-sub">Total links generated by bot: <b id="totalLinksBadge">0</b></div>
-        <div class="bot-tool-row"><button class="btn-sm btn-danger" onclick="revokeLinks()">Revoke Old Links</button></div>
-        <div class="bot-tool-row"><input type="text" id="newTokenInput" placeholder="New Bot Token..."><button class="btn-sm" onclick="updateBotToken()">Update Token</button></div>
-        <div id="botToolMsg" style="font-size:12px;margin-top:8px;color:var(--muted);"></div>
-      </div>
-    </div>
-  </div>
-  <script>
-    var SAVED_PASS = sessionStorage.getItem('dash_pass') || '';
-    var pathParts = window.location.pathname.split('/').filter(Boolean);
-    var urlSlug = new URLSearchParams(window.location.search).get('slug') || (pathParts[0] === 'dash' && pathParts[1] ? pathParts[1] : '');
-    var CURRENT_SLUG = urlSlug;
-    var CURRENT_RANGE = 'today';
-    var RAW_EVENTS = [];
-    var RAW_TAPS = [];
-    var CLIENT_PASS = '';
-    var PAGE_SLUG = '';
+    async function sbFetch(path, options = {}) {
+      const r = await fetch(`${SB_URL}/rest/v1/${path}`, {
+        ...options,
+        headers: {
+          'apikey': SB_KEY,
+          'Authorization': `Bearer ${SB_KEY}`,
+          'Content-Type': 'application/json',
+          ...(options.headers || {})
+        }
+      });
+      const text = await r.text();
+      let data = null;
+      try { data = text ? JSON.parse(text) : null; } catch (e) { data = text; }
+      return { ok: r.ok, status: r.status, data };
+    }
 
-    setInterval(function() {
-      var el = document.getElementById('liveClock');
-      if (el) el.innerText = new Date().toLocaleTimeString('en-GB', { timeZone: 'Asia/Kolkata' });
-    }, 1000);
+    function parseMeta(raw) {
+      if (!raw) return { campaign: 'Direct', ad: 'Direct', source: 'Direct' };
+      let str = String(raw).trim();
+      try { str = decodeURIComponent(str.replace(/\+/g, ' ')); } catch (e) {}
+      let source = 'Direct';
+      const m = str.match(/\[(Instagram|Facebook)\]/i);
+      if (m) {
+        source = m[1].toLowerCase() === 'instagram' ? 'Instagram' : 'Facebook';
+        str = str.replace(m[0], '').trim();
+      }
+      if (!str || str.toLowerCase() === 'direct') return { campaign: 'Direct', ad: 'Direct', source };
+      if (str.includes('::')) {
+        const p = str.split('::').map(s => s.trim()).filter(Boolean);
+        if (p.length >= 3) return { source: source === 'Direct' ? p[0] : source, campaign: p[1], ad: p.slice(2).join('::') };
+        return { campaign: p[0] || 'Direct', ad: p[1] || 'Default Ad', source };
+      }
+      return { campaign: str, ad: str, source };
+    }
 
-    function toggleTheme() { document.body.classList.toggle('dark'); }
-    function doLogin() { var v = document.getElementById('passInput').value.trim(); if (v) fetchDashboard(v, CURRENT_SLUG); }
-    function doLogout() { sessionStorage.removeItem('dash_pass'); SAVED_PASS = ''; document.getElementById('dashBox').style.display = 'none'; document.getElementById('loginBox').style.display = 'block'; }
-    function switchSlug(s) { CURRENT_SLUG = s; fetchDashboard(SAVED_PASS, s); }
-    function manualRefresh() { if (SAVED_PASS) fetchDashboard(SAVED_PASS, CURRENT_SLUG); }
-    function setRange(r, btn) { CURRENT_RANGE = r; document.querySelectorAll('.range-tab').forEach(function(b){ b.classList.remove('active'); }); btn.classList.add('active'); renderAll(); }
+    if (req.method === 'POST') {
+      const body = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
+      const cleanPass = String(body.password || '').trim();
+      if (!cleanPass) return res.status(400).json({ error: 'Password required' });
 
-    function fetchDashboard(pass, slug) {
-      var errEl = document.getElementById('loginErr');
-      errEl.innerText = '';
-      fetch('/api/dash-admin', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ password: pass, slug: slug })
-      }).then(function(r){ return r.json().then(function(d){ return { ok: r.ok, data: d }; }); })
-      .then(function(res) {
-        if (!res.ok || !res.data.ok) { errEl.innerText = res.data.error || 'Login failed'; return; }
-        var data = res.data;
-        SAVED_PASS = pass;
-        sessionStorage.setItem('dash_pass', pass);
-        RAW_EVENTS = data.events || [];
-        RAW_TAPS = data.tapEvents || [];
-        PAGE_SLUG = data.page.slug;
-        CURRENT_SLUG = data.page.slug;
-        document.getElementById('loginBox').style.display = 'none';
-        document.getElementById('dashBox').style.display = 'block';
-        document.getElementById('chanTitle').innerText = data.page.channel_title || data.page.slug;
-        document.getElementById('chanDp').src = data.page.dp_url || 'https://ui-avatars.com/api/?name=TG&background=3b38d0&color=fff';
-        document.getElementById('chanLinkBtn').href = '/p/' + encodeURIComponent(data.page.slug);
-        document.getElementById('heroBotLinks').innerText = data.totalBotLinksCreated || 0;
-        document.getElementById('totalLinksBadge').innerText = data.totalBotLinksCreated || 0;
-        if (data.isMaster && Array.isArray(data.availablePages)) {
-          var sel = document.getElementById('pageSelect');
-          sel.style.display = 'inline-block';
-          sel.innerHTML = data.availablePages.map(function(p) {
-            return '<option value="' + p.slug + '"' + (p.slug === data.page.slug ? ' selected' : '') + '>' + (p.channel_title || p.slug) + '</option>';
-          }).join('');
-          if (data.clientPassword) {
-            CLIENT_PASS = data.clientPassword;
-            document.getElementById('adminKeyBar').style.display = 'flex';
-            document.getElementById('clientPassLabel').innerText = data.clientPassword;
+      const allRes = await sbFetch('saas_pages?select=*');
+      const allPages = Array.isArray(allRes.data) ? allRes.data : [];
+      const isMaster = MASTER_PASSWORDS.includes(cleanPass);
+
+      let page = isMaster
+        ? (body.slug ? allPages.find(p => p.slug === body.slug) : allPages[0])
+        : allPages.find(p => (!body.slug || p.slug === body.slug) && Object.values(p).map(v => String(v || '').trim()).includes(cleanPass));
+
+      if (!page) return res.status(401).json({ error: 'Wrong password!' });
+      const slug = String(page.slug || '').trim();
+
+      if (body.action === 'update_token') {
+        const tok = String(body.new_token || '').trim().replace(/^bot/i, '');
+        const chk = await (await fetch(`https://api.telegram.org/bot${tok}/getChat?chat_id=${encodeURIComponent(page.channel_id)}`)).json();
+        if (!chk.ok) return res.status(400).json({ error: 'Bot is not admin in channel' });
+        await fetch(`https://api.telegram.org/bot${tok}/setWebhook?url=${encodeURIComponent(`https://${req.headers.host}/api/page-handler?slug=${slug}&webhook=1`)}`).catch(() => {});
+        await sbFetch(`saas_pages?slug=eq.${encodeURIComponent(slug)}`, { method: 'PATCH', body: JSON.stringify({ bot_token: tok }) });
+        return res.status(200).json({ ok: true, message: 'Token updated!' });
+      }
+
+      if (body.action === 'revoke_links') {
+        const cRes = await sbFetch(`saas_clicks?page_slug=eq.${encodeURIComponent(slug)}&select=*&limit=200`);
+        const list = Array.isArray(cRes.data) ? cRes.data : [];
+        let revoked = 0;
+        for (const item of list) {
+          if (item.invite_link && page.bot_token) {
+            const r = await fetch(`https://api.telegram.org/bot${String(page.bot_token).trim()}/revokeChatInviteLink`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ chat_id: page.channel_id, invite_link: item.invite_link })
+            }).catch(() => null);
+            if (r && r.ok) revoked++;
           }
         }
-        renderAll();
-      }).catch(function() { errEl.innerText = 'Network error'; });
-    }
+        return res.status(200).json({ ok: true, revoked, totalChecked: list.length });
+      }
 
-    function copyClientCreds() {
-      var link = window.location.origin + '/dash/' + encodeURIComponent(PAGE_SLUG);
-      navigator.clipboard.writeText('Dashboard: ' + link + '\nPassword: ' + CLIENT_PASS);
-      var btn = document.getElementById('copyClientBtn');
-      btn.innerText = 'Copied ✓';
-      setTimeout(function(){ btn.innerText = 'Copy Link + Pass'; }, 1800);
-    }
+      const [rRes, cRes] = await Promise.all([
+        sbFetch('saas_requests?select=*&limit=3000'),
+        sbFetch('saas_clicks?select=*&limit=3000').catch(() => ({ data: [] }))
+      ]);
 
-    function isInRange(iso, range) {
-      var d = new Date(iso);
-      var now = new Date();
-      var ist = 5.5 * 3600000;
-      var dIst = new Date(d.getTime() + ist);
-      var nIst = new Date(now.getTime() + ist);
-      var dDay = dIst.toISOString().slice(0, 10);
-      var todayStr = nIst.toISOString().slice(0, 10);
-      var yestStr = new Date(nIst.getTime() - 86400000).toISOString().slice(0, 10);
-      if (range === 'today') return dDay === todayStr;
-      if (range === 'yesterday') return dDay === yestStr;
-      var diff = (nIst - dIst) / 86400000;
-      if (range === '7d') return diff <= 7;
-      if (range === '30d') return diff <= 30;
-      return true;
-    }
+      const rows = (Array.isArray(rRes.data) ? rRes.data : []).filter(r => !r.page_slug || r.page_slug === slug);
+      const clicks = (Array.isArray(cRes.data) ? cRes.data : []).filter(c => !c.page_slug || c.page_slug === slug);
 
-    function esc(s) {
-      return String(s || '').replace(/[&<>"']/g, function(m){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[m]; });
-    }
+      const events = rows.map(r => {
+        const meta = parseMeta(r.ad_name || r.utm_content || r.campaign_name);
+        return {
+          type: (r.user_full_name === '__VIEW__' || r.user_username === 'PageView') ? 'view' : 'join',
+          campaign: meta.campaign,
+          ad: meta.ad,
+          source: meta.source,
+          uid: r.user_telegram_id || '',
+          name: r.user_full_name || 'User',
+          uname: r.user_username || 'No Username',
+          ts: r.created_at || new Date().toISOString()
+        };
+      }).sort((a, b) => new Date(b.ts) - new Date(a.ts));
 
-    function renderAll() {
-      var allJoins = RAW_EVENTS.filter(function(e){ return e.type === 'join'; });
-      var allViews = RAW_EVENTS.filter(function(e){ return e.type === 'view'; });
-      var tJoins = allJoins.filter(function(e){ return isInRange(e.created_at, 'today'); }).length;
-      var tViews = allViews.filter(function(e){ return isInRange(e.created_at, 'today'); }).length;
-      document.getElementById('liveTodayJoins').innerText = tJoins;
-      document.getElementById('liveTodayVisits').innerText = tViews;
-      document.getElementById('statToday').innerText = tJoins;
-      document.getElementById('statYesterday').innerText = allJoins.filter(function(e){ return isInRange(e.created_at, 'yesterday'); }).length;
-      document.getElementById('stat7d').innerText = allJoins.filter(function(e){ return isInRange(e.created_at, '7d'); }).length;
-      document.getElementById('stat30d').innerText = allJoins.filter(function(e){ return isInRange(e.created_at, '30d'); }).length;
-
-      var rJoins = allJoins.filter(function(e){ return isInRange(e.created_at, CURRENT_RANGE); });
-      var rViews = allViews.filter(function(e){ return isInRange(e.created_at, CURRENT_RANGE); });
-      var rTaps = RAW_TAPS.filter(function(t){ return isInRange(t.created_at, CURRENT_RANGE); });
-
-      document.getElementById('heroAdJoins').innerText = rJoins.filter(function(e){ return e.ad_name !== 'Direct'; }).length;
-      document.getElementById('heroVisits').innerText = rViews.length;
-      document.getElementById('heroRate').innerText = (rViews.length ? Math.round((rJoins.length / rViews.length) * 100) : 0) + '%';
-
-      var campMap = {};
-      rTaps.forEach(function(t){ var k = t.campaign_name || 'Direct'; if (!campMap[k]) campMap[k] = {c:0,j:0}; campMap[k].c++; });
-      rJoins.forEach(function(j){ var k = j.campaign_name || 'Direct'; if (!campMap[k]) campMap[k] = {c:0,j:0}; campMap[k].j++; });
-      var cKeys = Object.keys(campMap);
-      document.getElementById('campTableBody').innerHTML = cKeys.length ? cKeys.map(function(k){
-        return '<tr><td>📢 ' + esc(k) + '</td><td>' + campMap[k].c + '</td><td><span class="badge-join">' + campMap[k].j + '</span></td></tr>';
-      }).join('') : '<tr><td colspan="3" style="text-align:center;color:var(--muted);">No campaign data</td></tr>';
-
-      var adMap = {};
-      rTaps.forEach(function(t){ var k = t.campaign_name + '||' + t.ad_name; if (!adMap[k]) adMap[k] = {camp:t.campaign_name,ad:t.ad_name,c:0,j:0}; adMap[k].c++; });
-      rJoins.forEach(function(j){ var k = j.campaign_name + '||' + j.ad_name; if (!adMap[k]) adMap[k] = {camp:j.campaign_name,ad:j.ad_name,c:0,j:0}; adMap[k].j++; });
-      var aVals = Object.values(adMap);
-      document.getElementById('adTableBody').innerHTML = aVals.length ? aVals.map(function(st){
-        return '<tr><td>🎯 ' + esc(st.ad) + '<br><small style="color:var(--indigo);">📢 ' + esc(st.camp) + '</small></td><td>' + st.c + '</td><td><span class="badge-join">' + st.j + '</span></td></tr>';
-      }).join('') : '<tr><td colspan="3" style="text-align:center;color:var(--muted);">No ad data</td></tr>';
-
-      var q = (document.getElementById('searchInput').value || '').toLowerCase().trim();
-      var filt = rJoins.filter(function(j){
-        return !q || j.user_full_name.toLowerCase().includes(q) || j.campaign_name.toLowerCase().includes(q) || j.ad_name.toLowerCase().includes(q);
+      return res.status(200).json({
+        ok: true,
+        isMaster,
+        pages: isMaster ? allPages.map(p => ({ slug: p.slug, title: p.channel_title || p.slug })) : [],
+        botLinks: clicks.length,
+        page: { slug, title: page.channel_title || slug, dp: page.dp_url || '' },
+        events,
+        clicks: clicks.map(c => ({ ...parseMeta(c.ad_name), ts: c.created_at || new Date().toISOString() }))
       });
-      document.getElementById('memberList').innerHTML = filt.length ? filt.map(function(j){
-        var ts = new Date(j.created_at).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', hour12: true, month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
-        ret
+    }
+
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    return res.status(200).send(`<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Channel Ad Stats</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif}
+body{background:#0b1120;color:#f1f5f9;padding:14px}
+.w{max-width:520px;margin:0 auto}
+.card{background:#131c31;border:1px solid #24324d;border-radius:16px;padding:16px;margin-bottom:12px}
+input,select{width:100%;padding:12px;border-radius:10px;border:1px solid #24324d;background:#19243d;color:#fff;margin-bottom:10px}
+button{padding:11px 14px;border:none;border-radius:10px;background:#3b38d0;color:#fff;font-weight:700;cursor:pointer}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.b{display:inline-block;padding:3px 8px;border-radius:6px;font-size:11px;font-weight:700;margin:2px 4px 2px 0}
+.bc{background:#312e81;color:#c7d2fe}.ba{background:#064e3b;color:#6ee7b7}
+.row{padding:10px 0;border-bottom:1px solid #24324d;font-size:13px}
+.tabs{display:flex;gap:6px;margin-bottom:12px}.tabs button{background:#19243d}.tabs button.on{background:#3b38d0}
+</style></head><body><div class="w">
+<div id="L" class="card" style="margin-top:40px;text-align:center">
+<h2 style="margin-bottom:8px">📊 Ad & Campaign Stats</h2>
+<input type="password" id="pw" placeholder="Dashboard Password">
+<button style="width:100%" onclick="go()">Login</button>
+<div id="err" style="color:#fb7185;font-size:13px;margin-top:8px"></div>
+</div>
+<div id="D" style="display:none">
+<div class="card"><div style="display:flex;justify-content:space-between;align-items:center">
+<b id="ttl">Channel</b><button onclick="go()">↻ Refresh</button></div>
+<select id="sel" style="display:none;margin-top:10px" onchange="slug=this.value;go()"></select>
+</div>
+<div class="tabs">
+<button class="on" onclick="rng='today';setT(this)">Today</button>
+<button onclick="rng='yest';setT(this)">Yesterday</button>
+<button onclick="rng='7d';setT(this)">7D</button>
+<button onclick="rng='30d';setT(this)">30D</button>
+</div>
+<div class="g2">
+<div class="card"><small>AD JOINS</small><h2 id="jCnt" style="color:#10b981">0</h2></div>
+<div class="card"><small>BOT LINKS CREATED</small><h2 id="lCnt" style="color:#38bdf8">0</h2></div>
+<div class="card"><small>PAGE VISITS</small><h2 id="vCnt">0</h2></div>
+<div class="card"><small>TODAY JOINS</small><h2 id="tCnt" style="color:#a78bfa">0</h2></div>
+</div>
+<div class="card"><h3 style="margin-bottom:8px">📢 Campaign Summary</h3><div id="cList"></div></div>
+<div class="card"><h3 style="margin-bottom:8px">👥 Joined Members (with Campaign)</h3>
+<input id="q" placeholder="Search name or campaign..." oninput="draw()">
+<div id="mList"></div></div>
+<div class="card"><h3 style="margin-bottom:8px">🤖 Bot Link & Token</h3>
+<button style="background:#e11d48;margin-bottom:8px" onclick="act('revoke_links')">Revoke Old Links</button>
+<input id="nt" placeholder="New Bot Token..."><button onclick="act('update_token')">Update Token</button>
+<div id="msg" style="font-size:12px;margin-top:6px;color:#6ee7b7"></div>
+</div></div></div>
+<script>
+var pass=sessionStorage.getItem('dp')||'',slug=location.pathname.split('/')[2]||new URLSearchParams(location.search).get('slug')||'',rng='today',EV=[],CL=[];
+function setT(b){document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');draw();}
+function go(){
+  var p=document.getElementById('pw').value.trim()||pass;if(!p)return;
+  fetch('/api/dash-admin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:p,slug:slug})})
+  .then(r=>r.json()).then(d=>{
+    if(!d.ok){document.getElementById('err').innerText=d.error||'Failed';return;}
+    pass=p;sessionStorage.setItem('dp',p);EV=d.events||[];CL=d.clicks||[];slug=d.page.slug;
+    document.getElementById('L').style.display='none';document.getElementById('D').style.display='block';
+    document.getElementById('ttl').innerText=d.page.title;document.getElementById('lCnt').innerText=d.botLinks||0;
+    if(d.isMaster&&d.pages.length){var s=document.getElementById('sel');s.style.display='block';s.innerHTML=d.pages.map(x=>'<option value="'+x.slug+'"'+(x.slug===slug?' selected':'')+'>'+x.title+'</option>').join('');}
+    draw();
+  });
+}
+function inR(iso,r){
+  var ist=5.5*3600000,d=new Date(new Date(iso).getTime()+ist),n=new Date(Date.now()+ist);
+  var ds=d.toISOString().slice(0,10),ts=n.toISOString().slice(0,10),ys=new Date(n-86400000).toISOString().slice(0,10);
+  if(r==='today')return ds===ts;if(r==='yest')return ds===ys;
+  var df=(n-d)/86400000;return r==='7d'?df<=7:df<=30;
+}
+function draw(){
+  var js=EV.filter(x=>x.type==='join'),vs=EV.filter(x=>x.type==='view');
+  document.getElementById('tCnt').innerText=js.filter(x=>inR(x.ts,'today')).length;
+  var rj=js.filter(x=>inR(x.ts,rng)),rv=vs.filter(x=>inR(x.ts,rng));
+  document.getElementById('jCnt').innerText=rj.length;document.getElementById('vCnt').innerText=rv.length;
+  var cm={};rj.forEach(x=>{cm[x.campaign]=(cm[x.campaign]||0)+1;});
+  document.getElementById('cList').innerHTML=Object.keys(cm).map(k=>'<div class="row">📢 <b>'+k+'</b>: <span class="b ba">'+cm[k]+' joins</span></div>').join('')||'No data';
+  var q=(document.getElementById('q').value||'').toLowerCase();
+  document.getElementById('mList').innerHTML=rj.filter(x=>!q||x.name.toLowerCase().includes(q)||x.campaign.toLowerCase().includes(q)||x.ad.toLowerCase().includes(q)).map(x=>'<div class="row"><b>'+x.name+'</b> <span class="b bc">'+x.source+'</span><br><span class="b bc">📢 Campaign: '+x.campaign+'</span><span class="b ba">🎯 Ad: '+x.ad+'</span><br><small style="color:#94a3b8">'+x.uname+' · '+new Date(x.ts).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})+'</small></div>').join('')||'No joins';
+}
+function act(a){
+  fetch('/api/dash-admin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:pass,slug:slug,action:a,new_token:document.getElementById('nt').value})})
+  .then(r=>r.json()).then(d=>{document.getElementById('msg').innerText=d.ok?(d.message||'Revoked: '+d.revoked):d.error;});
+}
+if(pass)go();
+</script></body></html>`);
+  } catch (err) {
+    return res.status(500).send(`<pre>Error: ${err.message}</pre>`);
+  }
+}
