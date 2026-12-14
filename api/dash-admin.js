@@ -265,8 +265,7 @@ export default async function handler(req, res) {
     .btn-sm { padding:10px 14px; border-radius:10px; border:none; background:var(--indigo); color:#fff; font-size:12px; font-weight:700; cursor:pointer; }
     .btn-danger { background:var(--red); }
   </style>
-</head> 
-
+</head>
 <body>
   <div class="wrap">
     <div id="loginBox" class="login-card">
