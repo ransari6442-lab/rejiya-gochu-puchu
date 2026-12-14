@@ -1,5 +1,5 @@
 export default async function handler(req, res) {
-  const SB_URL = (process.env.SUPABASE_URL || '').trim();
+  const SB_URL = (process.env.SUPABASE_URL || '').trim().replace(/\/$/, '');
   const SB_KEY = (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
   const MASTER_PASSWORDS = [
     process.env.MASTER_ADMIN_PASSWORD,
@@ -49,13 +49,20 @@ export default async function handler(req, res) {
     }
 
     if (str.includes('::')) {
+      const parts = str.split('::').map(s => s.trim()).filter(Boolean);
+      if (parts.length >= 3) {
+        return {
+          source: source === 'Direct' ? parts[0] : source,
+          campaign: parts[1] || 'Direct / Organic',
+          ad: parts.slice(2).join('::') || 'Default Ad'
+        };
+      }
       const [campPart, ...adParts] = str.split('::');
       const campaign = campPart.trim() || 'Direct / Organic';
       const ad = adParts.join('::').trim() || 'Default Ad';
       return { campaign, ad, source };
     }
 
-    // Legacy single-tag entries before Campaign::Ad split
     return { campaign: str, ad: str, source };
   }
 
@@ -72,7 +79,8 @@ export default async function handler(req, res) {
   }
 
   if (req.method === 'POST') {
-    const { password, slug } = req.body || {};
+    const body = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
+    const { password, slug, action, new_token } = body;
     const cleanPass = String(password || '').trim();
     if (!cleanPass) {
       return res.status(400).json({ error: 'Password required' });
@@ -121,6 +129,47 @@ export default async function handler(req, res) {
       });
     }
 
+    const targetSlug = String(page.slug || '').trim();
+
+    // Action: Update Bot Token & Reset Webhook
+    if (action === 'update_token') {
+      const cleanNewToken = String(new_token || '').trim().replace(/^bot/i, '');
+      if (!cleanNewToken || !cleanNewToken.includes(':')) {
+        return res.status(400).json({ error: 'Invalid Bot Token format' });
+      }
+      const tgCheck = await fetch(`https://api.telegram.org/bot${cleanNewToken}/getChat?chat_id=${encodeURIComponent(page.channel_id)}`);
+      const tgData = await tgCheck.json();
+      if (!tgData.ok) {
+        return res.status(400).json({ error: 'Bot is not admin in this channel or invalid token' });
+      }
+      const host = req.headers.host;
+      await fetch(`https://api.telegram.org/bot${cleanNewToken}/setWebhook?url=${encodeURIComponent(`https://${host}/api/page-handler?slug=${targetSlug}&webhook=1`)}`).catch(() => {});
+      await sbFetch(`saas_pages?slug=eq.${encodeURIComponent(targetSlug)}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ bot_token: cleanNewToken })
+      });
+      return res.status(200).json({ ok: true, message: 'Bot Token updated successfully!' });
+    }
+
+    // Action: Revoke Stored Invite Links
+    if (action === 'revoke_links') {
+      const clkRes = await sbFetch(`saas_clicks?page_slug=eq.${encodeURIComponent(targetSlug)}&select=*&limit=200`);
+      const list = Array.isArray(clkRes.data) ? clkRes.data : [];
+      const botTok = String(page.bot_token || '').trim();
+      let revoked = 0;
+      for (const item of list) {
+        if (item.invite_link && botTok && page.channel_id) {
+          const r = await fetch(`https://api.telegram.org/bot${botTok}/revokeChatInviteLink`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ chat_id: page.channel_id, invite_link: item.invite_link })
+          }).catch(() => null);
+          if (r && r.ok) revoked++;
+        }
+      }
+      return res.status(200).json({ ok: true, revoked, totalChecked: list.length });
+    }
+
     const [reqRes, clkRes] = await Promise.all([
       sbFetch('saas_requests?select=*&limit=5000'),
       sbFetch('saas_clicks?select=*&limit=5000').catch(() => ({ data: [] }))
@@ -128,7 +177,6 @@ export default async function handler(req, res) {
 
     const allRows = Array.isArray(reqRes.data) ? reqRes.data : [];
     const allClicks = Array.isArray(clkRes.data) ? clkRes.data : [];
-    const targetSlug = String(page.slug || '').trim();
 
     const rows = allRows.filter(r => {
       const rowSlug = String(r.page_slug || r.slug || '').trim();
@@ -173,6 +221,7 @@ export default async function handler(req, res) {
       isMaster,
       clientPassword: isMaster ? extractClientPass(page) : undefined,
       availablePages,
+      totalBotLinksCreated: clicks.length,
       page: {
         slug: page.slug,
         channel_title: page.channel_title,
@@ -292,23 +341,19 @@ export default async function handler(req, res) {
     .ad-table td { padding: 10px 0; border-bottom: 1px solid var(--border); font-weight: 600; vertical-align: middle; }
     .ad-table tr:last-child td { border-bottom: none; }
     .badge-join { background: #ecfdf5; color: #059669; padding: 3px 9px; border-radius: 999px; font-weight: 800; font-size: 12px; display: inline-block; }
-    .badge-camp { background: #eef2ff; color: #4338ca; padding: 3px 9px; border-radius: 999px; font-weight: 800; font-size: 12px; display: inline-block; }
+    .badge-camp { background: #eef2ff; color: #4338ca; padding: 3px 8px; border-radius: 8px; font-weight: 800; font-size: 11px; display: inline-flex; align-items: center; gap: 4px; }
     body.dark .badge-camp { background: rgba(99,102,241,0.2); color: #a5b4fc; }
-    .sub-camp-tag { display: block; font-size: 10.5px; color: var(--muted); font-weight: 500; margin-top: 2px; }
-
-    .left-card { background: var(--card-soft); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; border-left-width: 4px; }
-    .left-green { border-left-color: var(--green-bright); }
-    .left-indigo { border-left-color: var(--indigo); }
-    .left-slate { border-left-color: #64748b; }
-    .left-red { border-left-color: var(--red); }
+    .sub-camp-tag { display: block; font-size: 11px; color: var(--indigo); font-weight: 700; margin-top: 2px; }
+    body.dark .sub-camp-tag { color: #93c5fd; }
 
     .search-box { width: 100%; padding: 11px 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--card-soft); color: var(--text); font-size: 13.5px; margin-bottom: 10px; outline: none; }
     .csv-btn { background: var(--card-soft); border: 1px solid var(--border); color: var(--text); padding: 7px 13px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer; margin-bottom: 14px; display: inline-flex; align-items: center; gap: 6px; }
 
-    .member-row { display: flex; justify-content: space-between; align-items: center; padding: 11px 0; border-bottom: 1px solid var(--border); gap: 8px; }
+    .member-row { display: flex; justify-content: space-between; align-items: flex-start; padding: 12px 0; border-bottom: 1px solid var(--border); gap: 8px; }
     .member-row:last-child { border-bottom: none; }
     .m-name { font-size: 13.5px; font-weight: 700; display: flex; align-items: center; flex-wrap: wrap; gap: 5px; }
-    .m-meta { font-size: 11.5px; color: var(--muted); margin-top: 3px; line-height: 1.4; }
+    .m-camp-line { margin-top: 5px; display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+    .m-meta { font-size: 11.5px; color: var(--muted); margin-top: 4px; line-height: 1.4; }
     .copy-mini { background: var(--card-soft); border: 1px solid var(--border); color: var(--indigo); padding: 5px 10px; border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap; }
     body.dark .copy-mini { color: #93c5fd; }
 
@@ -318,6 +363,11 @@ export default async function handler(req, res) {
     .src-dir { background: var(--card-soft); color: var(--muted); border: 1px solid var(--border); }
     body.dark .src-ig { background: rgba(219,39,119,0.18); color: #f472b6; border-color: rgba(244,114,182,0.3); }
     body.dark .src-fb { background: rgba(24,119,242,0.18); color: #60a5fa; border-color: rgba(96,165,250,0.3); }
+
+    .bot-tool-row { display: flex; gap: 8px; margin-top: 10px; }
+    .bot-tool-row input { flex: 1; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--card-soft); color: var(--text); font-size: 12.5px; }
+    .btn-sm { padding: 10px 14px; border-radius: 10px; border: none; background: var(--indigo); color: #fff; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .btn-danger { background: var(--red); }
   </style>
 </head>
 <body>
@@ -328,500 +378,4 @@ export default async function handler(req, res) {
       <input type="password" id="passInput" class="login-input" placeholder="Enter Dashboard Password" onkeydown="if(event.key==='Enter') doLogin()">
       <button class="btn-primary" onclick="doLogin()">Open Dashboard →</button>
       <div id="loginErr" class="err"></div>
-    </div>
-
-    <div id="dashBox" style="display:none;">
-      <div class="top-bar">
-        <div class="brand-title">
-          <img id="chanDp" src="" alt="">
-          <span id="chanTitle">Channel</span> · <span style="color:var(--muted);font-weight:600;">Ad stats</span>
-        </div>
-        <select id="pageSelect" class="page-switcher" style="display:none;" onchange="switchSlug(this.value)"></select>
-      </div>
-
-      <div id="adminKeyBar" class="admin-key-bar" style="display:none;">
-        <div>🔑 Client Pass: <b id="clientPassLabel">—</b></div>
-        <button id="copyClientBtn" class="copy-mini" onclick="copyClientCreds()">Copy Link + Pass</button>
-      </div>
-
-      <div class="clock-box">
-        <div id="liveClock" class="clock-time">00:00:00</div>
-        <div class="clock-tz"><span class="dot-green"></span> Asia/Kolkata · Default</div>
-      </div>
-
-      <div class="pill-row">
-        <a id="chanLinkBtn" href="#" target="_blank" class="pill-btn">✈️ Channel</a>
-        <button class="pill-btn" onclick="manualRefresh()">↻ Refresh</button>
-        <button id="autoRefreshBtn" class="pill-btn active-auto" onclick="toggleAutoRefresh()">⚡ Auto-Refresh: ON (60s)</button>
-        <button class="pill-btn" onclick="toggleTheme()">🌓 Theme</button>
-        <button class="pill-btn" onclick="doLogout()">🚪 Log out</button>
-      </div>
-
-      <div class="live-banner">
-        <div class="live-top">
-          <span class="live-badge"><span class="dot-green"></span> LIVE</span>
-          <span><b id="liveTodayJoins">0</b> ad joins today</span>
-          <span>•</span>
-          <span><b id="liveTodayVisits">0</b> ad visits today</span>
-        </div>
-        <div id="autoStatusText" class="live-sub">auto-refreshing every 60s</div>
-      </div>
-
-      <div class="range-tabs">
-        <button class="range-tab active" data-range="today" onclick="setRange('today', this)">Today</button>
-        <button class="range-tab" data-range="yesterday" onclick="setRange('yesterday', this)">Yesterday</button>
-        <button class="range-tab" data-range="7d" onclick="setRange('7d', this)">7 days</button>
-        <button class="range-tab" data-range="30d" onclick="setRange('30d', this)">30 days</button>
-      </div>
-
-      <div class="hero-card">
-        <div class="hero-label">TOTAL AD JOINS</div>
-        <div id="heroAdJoins" class="hero-num">0</div>
-        <div class="hero-sub">From your ad campaigns</div>
-        <div class="hero-grid">
-          <div>
-            <div class="hero-mini-label">Page visits</div>
-            <div id="heroVisits" class="hero-mini-val">0</div>
-          </div>
-          <div>
-            <div class="hero-mini-label">Join rate</div>
-            <div id="heroRate" class="hero-mini-val">—</div>
-          </div>
-          <div>
-            <div class="hero-mini-label">Total joins</div>
-            <div id="heroTotalJoins" class="hero-mini-val">0</div>
-          </div>
-        </div>
-      </div>
-
-      <div class="grid-2">
-        <div class="stat-card top-green">
-          <div class="stat-title">JOIN RATE</div>
-          <div id="cardJoinRate" class="stat-val val-green">—</div>
-          <div class="stat-foot">Ad joins ÷ visits</div>
-        </div>
-        <div class="stat-card top-indigo">
-          <div class="stat-title">PAGE VISITS</div>
-          <div id="cardPageVisits" class="stat-val val-indigo">0</div>
-          <div class="stat-foot">Landing page opens</div>
-        </div>
-        <div class="stat-card top-cyan">
-          <div class="stat-title">INVITE LINKS READY</div>
-          <div id="cardTappedJoin" class="stat-val val-cyan">0</div>
-          <div class="stat-foot">Human-verified preloads</div>
-        </div>
-        <div class="stat-card top-red">
-          <div class="stat-title">VISITED, NOT JOINED</div>
-          <div id="cardLeftNoTap" class="stat-val val-red">0</div>
-          <div class="stat-foot">Opened page, didn't join</div>
-        </div>
-      </div>
-
-      <div class="direct-card">
-        <div>
-          <div class="direct-title">Direct Joins</div>
-          <div class="direct-sub">No ad tag · organic or direct link</div>
-        </div>
-        <div class="direct-nums">
-          <div><b id="directJoinsNum">0</b><span>JOINS</span></div>
-          <div><b id="directVisitsNum">0</b><span>VISITS</span></div>
-        </div>
-      </div>
-
-      <!-- NEW: Meta-Style Campaign-Wise Breakdown -->
-      <div class="section-card">
-        <div class="sec-head">📊 Campaign-Wise Performance</div>
-        <div class="sec-sub">Total visits, join rate & verified requests per Meta campaign</div>
-        <table class="ad-table">
-          <thead>
-            <tr>
-              <th>Campaign Name</th>
-              <th>Visits</th>
-              <th>Rate</th>
-              <th>Requests</th>
-            </tr>
-          </thead>
-          <tbody id="campaignTableBody"></tbody>
-        </table>
-      </div>
-
-      <!-- Ad-Wise Breakdown -->
-      <div class="section-card">
-        <div class="sec-head">📢 Ad-Wise Performance</div>
-        <div class="sec-sub">Individual ad creatives inside each campaign</div>
-        <table class="ad-table">
-          <thead>
-            <tr>
-              <th>Ad Name</th>
-              <th>Visits</th>
-              <th>Requests</th>
-            </tr>
-          </thead>
-          <tbody id="adTableBody"></tbody>
-        </table>
-      </div>
-
-      <div class="section-card">
-        <div class="sec-head">Channel tracking <span style="font-size:12px;font-weight:500;color:var(--muted);">people who came from your ads</span></div>
-        <div style="margin-top:12px;">
-          <input type="text" id="searchInput" class="search-box" placeholder="Search campaign, ad, ID, username, Instagram, Facebook..." oninput="renderMembers()">
-          <button class="csv-btn" onclick="downloadCSV()">📥 CSV</button>
-        </div>
-
-        <div class="grid-2" style="margin-bottom:14px;">
-          <div class="left-card left-green">
-            <div class="stat-title">AD JOINS</div>
-            <div id="trkAdJoins" class="stat-val val-green" style="font-size:20px;">0</div>
-          </div>
-          <div class="left-card left-indigo">
-            <div class="stat-title">DIRECT JOINS</div>
-            <div id="trkDirectJoins" class="stat-val val-indigo" style="font-size:20px;">0</div>
-          </div>
-          <div class="left-card left-slate">
-            <div class="stat-title">PAGE VISITS</div>
-            <div id="trkVisits" class="stat-val" style="font-size:20px;">0</div>
-          </div>
-          <div class="left-card left-red">
-            <div class="stat-title">VISITED, NOT JOINED</div>
-            <div id="trkNotJoined" class="stat-val val-red" style="font-size:20px;">0</div>
-          </div>
-        </div>
-
-        <div id="memberList"></div>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    let savedPass = sessionStorage.getItem('dash_pass') || '';
-    let activeSlug = new URLSearchParams(window.location.search).get('slug') || '';
-    let currentClientPass = '';
-    let allEvents = [];
-    let allTaps = [];
-    let currentRange = 'today';
-    let autoRefreshOn = true;
-    let autoTimer = null;
-
-    function updateClock() {
-      const now = new Date();
-      const istStr = now.toLocaleTimeString('en-GB', { timeZone: 'Asia/Kolkata', hour12: false });
-      const el = document.getElementById('liveClock');
-      if (el) el.textContent = istStr;
-    }
-    setInterval(updateClock, 1000);
-    updateClock();
-
-    if (localStorage.getItem('dash_theme') === 'dark') document.body.classList.add('dark');
-    function toggleTheme() {
-      document.body.classList.toggle('dark');
-      localStorage.setItem('dash_theme', document.body.classList.contains('dark') ? 'dark' : 'light');
-    }
-
-    function startAutoTimer() {
-      if (autoTimer) clearInterval(autoTimer);
-      if (autoRefreshOn) {
-        autoTimer = setInterval(() => {
-          if (savedPass) fetchStats(true);
-        }, 60000);
-      }
-    }
-
-    function toggleAutoRefresh() {
-      autoRefreshOn = !autoRefreshOn;
-      const btn = document.getElementById('autoRefreshBtn');
-      const sub = document.getElementById('autoStatusText');
-      if (autoRefreshOn) {
-        btn.classList.add('active-auto');
-        btn.textContent = '⚡ Auto-Refresh: ON (60s)';
-        sub.textContent = 'auto-refreshing every 60s';
-        startAutoTimer();
-      } else {
-        btn.classList.remove('active-auto');
-        btn.textContent = '⏸ Auto-Refresh: OFF';
-        sub.textContent = 'auto-refresh paused';
-        if (autoTimer) clearInterval(autoTimer);
-      }
-    }
-
-    function manualRefresh() {
-      if (savedPass) fetchStats(false);
-    }
-
-    function switchSlug(newSlug) {
-      activeSlug = newSlug;
-      fetchStats(false);
-    }
-
-    async function doLogin() {
-      const pass = document.getElementById('passInput').value.trim();
-      if (!pass) return;
-      savedPass = pass;
-      await fetchStats(false);
-    }
-
-    function doLogout() {
-      sessionStorage.removeItem('dash_pass');
-      savedPass = '';
-      if (autoTimer) clearInterval(autoTimer);
-      document.getElementById('dashBox').style.display = 'none';
-      document.getElementById('loginBox').style.display = 'block';
-    }
-
-    function copyClientCreds() {
-      const origin = window.location.origin;
-      const text = 'Ad Link: ' + origin + '/p/' + activeSlug + '?utm_source={{site_source_name}}&utm_campaign={{campaign.name}}&utm_content={{ad.name}}\\nStats Dashboard: ' + origin + '/dash?slug=' + activeSlug + '\\nPassword: ' + currentClientPass;
-      navigator.clipboard.writeText(text);
-      const btn = document.getElementById('copyClientBtn');
-      btn.textContent = 'Copied!';
-      setTimeout(() => { btn.textContent = 'Copy Link + Pass'; }, 1500);
-    }
-
-    async function fetchStats(silent) {
-      try {
-        const res = await fetch('/api/dash-admin', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ password: savedPass, slug: activeSlug })
-        });
-        const data = await res.json();
-        if (!res.ok || !data.ok) {
-          if (!silent) document.getElementById('loginErr').textContent = data.error || 'Invalid password';
-          return;
-        }
-        sessionStorage.setItem('dash_pass', savedPass);
-        activeSlug = data.page.slug;
-        document.getElementById('loginErr').textContent = '';
-        document.getElementById('loginBox').style.display = 'none';
-        document.getElementById('dashBox').style.display = 'block';
-
-        const sel = document.getElementById('pageSelect');
-        const keyBar = document.getElementById('adminKeyBar');
-        if (data.isMaster) {
-          currentClientPass = data.clientPassword || '';
-          keyBar.style.display = 'flex';
-          document.getElementById('clientPassLabel').textContent = currentClientPass || '(No password set)';
-          if (Array.isArray(data.availablePages) && data.availablePages.length > 0) {
-            sel.style.display = 'inline-block';
-            sel.innerHTML = data.availablePages.map(p =>
-              \`<option value="\${escapeHtml(p.slug)}" \${p.slug === activeSlug ? 'selected' : ''}>\${escapeHtml(p.channel_title)}</option>\`
-            ).join('');
-          }
-        } else {
-          keyBar.style.display = 'none';
-          sel.style.display = 'none';
-        }
-
-        document.getElementById('chanTitle').textContent = data.page.channel_title || data.page.slug;
-        const dpEl = document.getElementById('chanDp');
-        dpEl.src = data.page.dp_url || '';
-        dpEl.style.display = data.page.dp_url ? 'inline-block' : 'none';
-        dpEl.onerror = () => { dpEl.style.display = 'none'; };
-        document.getElementById('chanLinkBtn').href = '/p/' + data.page.slug;
-
-        allEvents = data.events || [];
-        allTaps = data.tapEvents || [];
-        renderDashboard();
-        if (!autoTimer && autoRefreshOn) startAutoTimer();
-      } catch (e) {
-        if (!silent) document.getElementById('loginErr').textContent = 'Network error';
-      }
-    }
-
-    function getISTDateKey(isoStr) {
-      return new Date(isoStr).toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
-    }
-
-    function filterByRange(items, range) {
-      const now = new Date();
-      const todayKey = getISTDateKey(now.toISOString());
-      const yestKey = getISTDateKey(new Date(now.getTime() - 86400000).toISOString());
-      const d7 = now.getTime() - 7 * 86400000;
-      const d30 = now.getTime() - 30 * 86400000;
-
-      return items.filter(it => {
-        const t = new Date(it.created_at).getTime();
-        const k = getISTDateKey(it.created_at);
-        if (range === 'today') return k === todayKey;
-        if (range === 'yesterday') return k === yestKey;
-        if (range === '7d') return t >= d7;
-        return t >= d30;
-      });
-    }
-
-    function setRange(range, btn) {
-      currentRange = range;
-      document.querySelectorAll('.range-tab').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      renderDashboard();
-    }
-
-    function getSourceBadgeHtml(src) {
-      if (src === 'Instagram') {
-        return '<span class="src-badge src-ig"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor"/></svg> Instagram</span>';
-      }
-      if (src === 'Facebook') {
-        return '<span class="src-badge src-fb"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z"/></svg> Facebook</span>';
-      }
-      return '<span class="src-badge src-dir">Direct</span>';
-    }
-
-    function renderDashboard() {
-      const todayEv = filterByRange(allEvents, 'today');
-      const todayAdJoins = todayEv.filter(e => e.type === 'join' && e.ad_name !== 'Direct').length;
-      const todayAdVisits = todayEv.filter(e => e.type === 'view' && e.ad_name !== 'Direct').length;
-      document.getElementById('liveTodayJoins').textContent = todayAdJoins;
-      document.getElementById('liveTodayVisits').textContent = todayAdVisits;
-
-      const ev = filterByRange(allEvents, currentRange);
-      const taps = filterByRange(allTaps, currentRange);
-
-      const joins = ev.filter(e => e.type === 'join');
-      const views = ev.filter(e => e.type === 'view');
-
-      const adJoins = joins.filter(e => e.ad_name !== 'Direct');
-      const directJoins = joins.filter(e => e.ad_name === 'Direct');
-      const adViews = views.filter(e => e.ad_name !== 'Direct');
-      const directViews = views.filter(e => e.ad_name === 'Direct');
-
-      const totalVisits = Math.max(views.length, joins.length);
-      const preloadedCount = Math.max(taps.length, joins.length);
-      const notJoinedCount = Math.max(0, totalVisits - joins.length);
-      const joinRate = adViews.length > 0 ? Math.round((adJoins.length / adViews.length) * 100) + '%' : '—';
-
-      document.getElementById('heroAdJoins').textContent = adJoins.length;
-      document.getElementById('heroVisits').textContent = Math.max(adViews.length, adJoins.length);
-      document.getElementById('heroRate').textContent = joinRate;
-      document.getElementById('heroTotalJoins').textContent = joins.length;
-
-      document.getElementById('cardJoinRate').textContent = joinRate;
-      document.getElementById('cardPageVisits').textContent = totalVisits;
-      document.getElementById('cardTappedJoin').textContent = preloadedCount;
-      document.getElementById('cardLeftNoTap').textContent = notJoinedCount;
-
-      document.getElementById('directJoinsNum').textContent = directJoins.length;
-      document.getElementById('directVisitsNum').textContent = directViews.length;
-
-      document.getElementById('trkAdJoins').textContent = adJoins.length;
-      document.getElementById('trkDirectJoins').textContent = directJoins.length;
-      document.getElementById('trkVisits').textContent = totalVisits;
-      document.getElementById('trkNotJoined').textContent = notJoinedCount;
-
-      // 1. Build Campaign-Wise Table
-      const campMap = {};
-      ev.forEach(e => {
-        const cKey = e.campaign_name || 'Direct / Organic';
-        if (!campMap[cKey]) campMap[cKey] = { views: 0, joins: 0 };
-        if (e.type === 'view') campMap[cKey].views++;
-        if (e.type === 'join') campMap[cKey].joins++;
-      });
-      const sortedCamps = Object.entries(campMap).sort((a, b) => b[1].joins - a[1].joins || b[1].views - a[1].views);
-      const campBody = document.getElementById('campaignTableBody');
-      campBody.innerHTML = sortedCamps.length
-        ? sortedCamps.map(([cName, st]) => {
-            const vCount = Math.max(st.views, st.joins);
-            const rate = vCount > 0 ? Math.round((st.joins / vCount) * 100) + '%' : '—';
-            return \`<tr>
-              <td><b>\${escapeHtml(cName)}</b></td>
-              <td>\${vCount}</td>
-              <td style="color:var(--muted);font-size:12px;">\${rate}</td>
-              <td><span class="badge-camp">\${st.joins}</span></td>
-            </tr>\`;
-          }).join('')
-        : '<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:14px 0;">No campaign activity in this period</td></tr>';
-
-      // 2. Build Ad-Wise Table
-      const adMap = {};
-      ev.forEach(e => {
-        const aKey = e.ad_name || 'Direct';
-        const cKey = e.campaign_name || 'Direct / Organic';
-        const combo = cKey + '||' + aKey;
-        if (!adMap[combo]) adMap[combo] = { ad: aKey, camp: cKey, views: 0, joins: 0 };
-        if (e.type === 'view') adMap[combo].views++;
-        if (e.type === 'join') adMap[combo].joins++;
-      });
-      const sortedAds = Object.values(adMap).sort((a, b) => b.joins - a.joins || b.views - a.views);
-      const tbody = document.getElementById('adTableBody');
-      tbody.innerHTML = sortedAds.length
-        ? sortedAds.map(st => \`<tr>
-            <td>
-              <div>\${escapeHtml(st.ad)}</div>
-              \${st.camp !== st.ad ? \`<span class="sub-camp-tag">Campaign: \${escapeHtml(st.camp)}</span>\` : ''}
-            </td>
-            <td>\${Math.max(st.views, st.joins)}</td>
-            <td><span class="badge-join">\${st.joins}</span></td>
-          </tr>\`).join('')
-        : '<tr><td colspan="3" style="text-align:center;color:var(--muted);padding:14px 0;">No ad activity in this period</td></tr>';
-
-      renderMembers();
-    }
-
-    function renderMembers() {
-      const q = (document.getElementById('searchInput').value || '').toLowerCase().trim();
-      const joins = filterByRange(allEvents, currentRange).filter(e => e.type === 'join');
-      const filtered = q
-        ? joins.filter(j =>
-            (j.user_full_name || '').toLowerCase().includes(q) ||
-            (j.user_username || '').toLowerCase().includes(q) ||
-            String(j.user_telegram_id || '').includes(q) ||
-            (j.campaign_name || '').toLowerCase().includes(q) ||
-            (j.ad_name || '').toLowerCase().includes(q) ||
-            (j.source || '').toLowerCase().includes(q)
-          )
-        : joins;
-
-      const list = document.getElementById('memberList');
-      if (!filtered.length) {
-        list.innerHTML = '<div style="text-align:center;color:var(--muted);font-size:13px;padding:18px 0;">No joins in this period.</div>';
-        return;
-      }
-
-      list.innerHTML = filtered.slice(0, 100).map(m => {
-        const timeStr = new Date(m.created_at).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit' });
-        const copyVal = m.user_username && m.user_username !== 'No Username' ? m.user_username : String(m.user_telegram_id);
-        return \`<div class="member-row">
-          <div>
-            <div class="m-name">
-              <span>\${escapeHtml(m.user_full_name)}</span>
-              <span style="font-weight:500;color:var(--muted);font-size:12px;">(\${escapeHtml(m.user_username)})</span>
-              \${getSourceBadgeHtml(m.source)}
-            </div>
-            <div class="m-meta">Campaign: <b>\${escapeHtml(m.campaign_name)}</b> · Ad: <b>\${escapeHtml(m.ad_name)}</b><br>ID: \${m.user_telegram_id} · \${timeStr}</div>
-          </div>
-          <button class="copy-mini" onclick="copyText('\${escapeHtml(copyVal)}', this)">Copy</button>
-        </div>\`;
-      }).join('');
-    }
-
-    function copyText(txt, btn) {
-      navigator.clipboard.writeText(txt);
-      const old = btn.textContent;
-      btn.textContent = 'Copied!';
-      setTimeout(() => { btn.textContent = old; }, 1200);
-    }
-
-    function downloadCSV() {
-      const joins = filterByRange(allEvents, currentRange).filter(e => e.type === 'join');
-      const lines = ['Name,Username,Platform,Campaign_Name,Ad_Name,Telegram_ID,Time_IST'];
-      joins.forEach(m => {
-        const t = new Date(m.created_at).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }).replace(/,/g, '');
-        lines.push(\`"\${(m.user_full_name || '').replace(/"/g, '')}","\${m.user_username}","\${m.source}","\${m.campaign_name}","\${m.ad_name}","\${m.user_telegram_id}","\${t}"\`);
-      });
-      const blob = new Blob([lines.join('\\n')], { type: 'text/csv' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'campaign_joins_' + currentRange + '.csv';
-      a.click();
-    }
-
-    function escapeHtml(str) {
-      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-    }
-
-    if (savedPass) fetchStats(false);
-  </script>
-</body>
-</html>`;
-
-  res.setHeader('Content-Type', 'text/html');
-  return res.status(200).send(html);
-}
+    </div
