@@ -61,11 +61,11 @@
   .card-top-bar { width: 100%; display: flex; justify-content: space-between; align-items: center; }
   .theme-pill {
     background: rgba(0,0,0,0.45); backdrop-filter: blur(6px); padding: 4px 10px;
-    border-radius: 999px; font-size: 10px; font-weight: 800; color: #fff;
+    border-radius: 999px; font-size: 10px; font-weight: 800; color: #fff; text-transform: uppercase;
   }
   .card-center { display: flex; flex-direction: column; align-items: center; width: 100%; }
   .card-dp {
-    width: 74px; height: 74px; border-radius: 50%; margin-bottom: 10px;
+    width: 78px; height: 78px; border-radius: 50%; margin-bottom: 10px;
     border: 3px solid rgba(255,255,255,0.9); box-shadow: 0 4px 18px rgba(0,0,0,0.35);
     display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 900;
     background: rgba(255,255,255,0.2); overflow: hidden;
@@ -73,17 +73,24 @@
   .card-dp img { width: 100%; height: 100%; object-fit: cover; }
   .card-name { font-size: 19px; font-weight: 900; letter-spacing: 0.3px; margin-bottom: 3px; }
   .card-handle { font-size: 12px; opacity: 0.88; font-weight: 600; margin-bottom: 10px; }
-  .card-sub { font-size: 11px; opacity: 0.82; max-width: 230px; line-height: 1.4; margin-bottom: 14px; }
+  .card-sub { font-size: 11px; opacity: 0.85; max-width: 230px; line-height: 1.4; margin-bottom: 14px; }
   .join-tg-btn {
-    background: #10b981; color: #fff; font-weight: 900; font-size: 13px;
-    padding: 11px 22px; border-radius: 999px; box-shadow: 0 6px 18px rgba(16,185,129,0.5);
-    letter-spacing: 0.4px; border: none; cursor: pointer; width: 88%;
+    color: #fff; font-weight: 900; font-size: 14px;
+    padding: 15px 22px; border-radius: 16px; box-shadow: 0 8px 22px rgba(0,0,0,0.4);
+    letter-spacing: 0.4px; border: 2px solid rgba(255,255,255,0.25); cursor: pointer; width: 92%;
+    text-transform: uppercase;
+  }
+  .preview-link {
+    display: inline-block; margin-top: 8px; padding: 5px 12px;
+    border-radius: 999px; font-size: 11px; font-weight: 700;
+    background: rgba(0,0,0,0.45); color: #fff; text-decoration: none;
+    border: 1px solid rgba(255,255,255,0.22);
   }
   .card-footer-txt { font-size: 10px; opacity: 0.78; font-weight: 600; }
 
-  .dots-row { display: flex; justify-content: center; gap: 6px; margin-bottom: 14px; }
-  .dot { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,0.25); transition: 0.2s; }
-  .dot.active { width: 20px; border-radius: 999px; background: #ec4899; }
+  .counter-pill {
+    text-align: center; font-size: 12px; font-weight: 700; color: #cbd5e1; margin-bottom: 12px;
+  }
 
   .btn-grad {
     width: 100%; background: linear-gradient(135deg, #6366f1 0%, #ec4899 100%);
@@ -119,6 +126,7 @@
   .nav-item { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11px; font-weight: 700; color: var(--muted); cursor: pointer; }
   .nav-item.active { color: #f472b6; }
   .nav-icon { font-size: 18px; }
+  .brand-foot { text-align: center; font-size: 10.5px; color: var(--muted); margin-top: 16px; opacity: 0.75; }
 </style>
 </head>
 <body>
@@ -133,18 +141,19 @@
 
   <div class="container">
 
-    <!-- 1. COMPACT SWIPEABLE 8-DESIGN PREVIEW -->
+    <!-- 1. SWIPEABLE 40-DESIGN PREVIEW -->
     <div id="tab-home" class="tab-section active">
       <div class="swipe-header">
         <h2>आपका पेज ऐसा दिखेगा ✨</h2>
-        <span class="swipe-hint">👈 स्वाइप करें (8 डिज़ाइन) 👉</span>
+        <span class="swipe-hint">👈 स्वाइप करें (40 डिज़ाइन) 👉</span>
       </div>
 
       <div class="carousel-track" id="designCarousel"></div>
-      <div class="dots-row" id="dotsRow"></div>
+      <div class="counter-pill">Selected: <span id="counterTxt" style="color:#f472b6;">1 / 40</span></div>
 
-      <button class="btn-grad" id="selectCurrentBtn" onclick="chooseSwipedDesign()">🚀 यह डिज़ाइन बनाएं (<span id="chosenName">Modern Red</span>)</button>
+      <button class="btn-grad" id="selectCurrentBtn" onclick="chooseSwipedDesign()">🚀 यह डिज़ाइन बनाएं (<span id="chosenName">Left-DP Crimson Split</span>)</button>
       <button class="btn-sec" onclick="switchTab('wallet')">💳 वॉलेट में फंड डालें (Custom + UTR)</button>
+      <div class="brand-foot">Landing Page Created by Rojieads</div>
     </div>
 
     <!-- 2. WALLET + CUSTOM AMOUNT + UTR + SCREENSHOT -->
@@ -152,7 +161,7 @@
       <div class="sec-head"><h2>Add Funds (Custom + UTR)</h2><span style="font-size:12px;color:#38bdf8;font-weight:800;">Bal: ₹<span id="walletBalBig">0</span></span></div>
       <div class="card">
         <div class="qr-wrap">
-          <div style="font-size:11px;color:#94a3b8;font-weight:700;">SCAN & PAY ANY AMOUNT</div>
+          <div style="font-size:11px;color:#94a3b8;font-weight:700;">SCAN &amp; PAY ANY AMOUNT</div>
           <img src="https://i.ibb.co/BVjxk9Cy/Screenshot-2026-11-30-13-53-46-27-4bf0d34070ccf80a44de319ccdcd0b93.jpg" alt="UPI QR">
           <div><div class="upi-badge" onclick="copyUPI()">📲 reiyaxfae@slc (Copy UPI)</div></div>
         </div>
@@ -181,7 +190,7 @@
     <div id="tab-create" class="tab-section">
       <div class="sec-head"><h2>Launch Your Page</h2><span style="font-size:11px;color:#10b981;font-weight:800;">0 FAKE CLICKS</span></div>
       <div class="card">
-        <div class="form-group"><label>Selected Design</label><select id="themeSelect"></select></div>
+        <div class="form-group"><label>Selected Design (1–40)</label><select id="themeSelect"></select></div>
         <div class="form-group"><label>Validity Plan</label><select id="planSelect"><option value="1500">15 Days Plan — ₹1,500</option><option value="2000" selected>30 Days Plan — ₹2,000</option></select></div>
         <div class="form-group"><label>Telegram Bot Token</label><input type="text" id="inBotToken" placeholder="123456789:AAH..."></div>
         <div class="form-group"><label>Channel ID (-100...)</label><input type="text" id="inChannelId" placeholder="-1001234567890"></div>
@@ -220,49 +229,81 @@
   let currentBalance = 0;
 
   const themes = [
-    { id: "modern-red", name: "Modern Red", bg: "linear-gradient(145deg, #7f1d1d, #dc2626)", color: "#fff" },
-    { id: "cyberpunk", name: "Cyberpunk", bg: "linear-gradient(145deg, #1e1b4b, #9333ea, #ec4899)", color: "#fff" },
-    { id: "gold-emerald", name: "Gold & Emerald", bg: "linear-gradient(145deg, #064e3b, #059669, #b45309)", color: "#fff" },
-    { id: "earthy", name: "Earthy Pro", bg: "linear-gradient(145deg, #451a03, #92400e)", color: "#fff" },
-    { id: "glass", name: "Glassmorphism", bg: "linear-gradient(145deg, #0c4a6e, #0284c7, #38bdf8)", color: "#fff" },
-    { id: "abstract", name: "Abstract Art", bg: "linear-gradient(145deg, #831843, #db2777, #f59e0b)", color: "#fff" },
-    { id: "cosmic", name: "Cosmic Dark", bg: "linear-gradient(145deg, #090d16, #1e293b, #312e81)", color: "#fff" },
-    { id: "pastel", name: "Pastel Light", bg: "linear-gradient(145deg, #f8fafc, #e0e7ff)", color: "#0f172a" }
+    { id: 1,  name: "Left-DP Crimson Split",   layout: "left-dp",     bg: "linear-gradient(180deg, #1a050a 0%, #090306 100%)", btn: "linear-gradient(90deg, #e11d48, #be123c)", color: "#fff" },
+    { id: 2,  name: "Right-DP Gold VIP",       layout: "split-right", bg: "radial-gradient(circle at top right, #2e1f05, #090702 80%)", btn: "linear-gradient(90deg, #f59e0b, #d97706)", color: "#fef3c7" },
+    { id: 3,  name: "Banner Review Card",      layout: "hero-banner", bg: "#090d16", btn: "linear-gradient(90deg, #f43f5e, #e11d48)", color: "#f8fafc" },
+    { id: 4,  name: "Cyber Minimal Purple",    layout: "cyber-min",   bg: "linear-gradient(135deg, #0b0618 0%, #160c2e 100%)", btn: "linear-gradient(90deg, #8b5cf6, #06b6d4)", color: "#fff" },
+    { id: 5,  name: "Photo Hero Coral",        layout: "photo-hero",  bg: "#0c0a09", btn: "linear-gradient(90deg, #fb7185, #e11d48)", color: "#fafaf9" },
+    { id: 6,  name: "3-Step Emerald Flow",     layout: "steps",       bg: "radial-gradient(circle at top, #052e22, #020c09 85%)", btn: "linear-gradient(90deg, #10b981, #059669)", color: "#ecfdf5" },
+    { id: 7,  name: "VIP Stats Gold Grid",     layout: "stats-grid",  bg: "radial-gradient(circle at top, #271b06, #070502 85%)", btn: "linear-gradient(90deg, #eab308, #ca8a04)", color: "#fef9c3" },
+    { id: 8,  name: "Live Social Feed Blue",   layout: "social-feed", bg: "linear-gradient(180deg, #071022 0%, #03060d 100%)", btn: "linear-gradient(90deg, #3b82f6, #6366f1)", color: "#f0f9ff" },
+    { id: 9,  name: "Obsidian Gold",           layout: "vip",         bg: "radial-gradient(circle at top, #291d05, #090702 85%)", btn: "linear-gradient(90deg, #f59e0b, #b45309)", color: "#fef3c7" },
+    { id: 10, name: "Royal Crimson VIP",       layout: "left-dp",     bg: "radial-gradient(circle at top, #4c0519, #0f0206 85%)", btn: "linear-gradient(90deg, #e11d48, #9f1239)", color: "#fff1f2" },
+    { id: 11, name: "Carbon Emerald",          layout: "stats-grid",  bg: "radial-gradient(circle at top, #064e3b, #02140e 85%)", btn: "linear-gradient(90deg, #10b981, #047857)", color: "#ecfdf5" },
+    { id: 12, name: "Midnight Sapphire",       layout: "story",       bg: "#050814", btn: "linear-gradient(90deg, #2563eb, #0ea5e9)", color: "#fff" },
+    { id: 13, name: "Rose Gold Velvet",        layout: "photo-hero",  bg: "linear-gradient(135deg, #2d121a 0%, #0f0609 100%)", btn: "linear-gradient(90deg, #ec4899, #be185d)", color: "#ffe4e6" },
+    { id: 14, name: "Smoked Bronze",           layout: "split-right", bg: "radial-gradient(circle at top, #3b1d0c, #0f0703 85%)", btn: "linear-gradient(90deg, #f97316, #c2410c)", color: "#ffedd5" },
+    { id: 15, name: "Cyan Matrix HUD",         layout: "cyber-min",   bg: "linear-gradient(135deg, #02181c 0%, #040d12 100%)", btn: "linear-gradient(90deg, #06b6d4, #0284c7)", color: "#ecfeff" },
+    { id: 16, name: "Synthwave Neon",          layout: "film",        bg: "linear-gradient(135deg, #16042b 0%, #090212 100%)", btn: "linear-gradient(90deg, #ff007f, #7928ca)", color: "#fdf4ff" },
+    { id: 17, name: "Toxic Lime Gaming",       layout: "steps",       bg: "radial-gradient(circle at top, #1a2e05, #060a02 85%)", btn: "linear-gradient(90deg, #84cc16, #4d7c0f)", color: "#f7fee7" },
+    { id: 18, name: "Hot Magenta Arcade",      layout: "hero-banner", bg: "linear-gradient(135deg, #3b0724 0%, #12020b 100%)", btn: "linear-gradient(90deg, #ec4899, #db2777)", color: "#fdf2f8" },
+    { id: 19, name: "Plasma Glitch Violet",    layout: "social-feed", bg: "linear-gradient(135deg, #2e1065, #0f0524)", btn: "linear-gradient(90deg, #9333ea, #6366f1)", color: "#f5f3ff" },
+    { id: 20, name: "Inferno Lava Orange",     layout: "pulse",       bg: "radial-gradient(circle at top, #431407, #0c0401 85%)", btn: "linear-gradient(90deg, #f97316, #dc2626)", color: "#fff7ed" },
+    { id: 21, name: "Arctic Frost Glass",      layout: "lock",        bg: "linear-gradient(135deg, #0c4a6e, #082f49)", btn: "linear-gradient(90deg, #0ea5e9, #0284c7)", color: "#f0f9ff" },
+    { id: 22, name: "Ocean Teal Mesh",         layout: "sheet",       bg: "linear-gradient(135deg, #134e4a, #042f2e)", btn: "linear-gradient(90deg, #14b8a6, #0d9488)", color: "#f0fdfa" },
+    { id: 23, name: "Solar Flare Gold",        layout: "paper",       bg: "#fffbeb", btn: "linear-gradient(90deg, #f59e0b, #b45309)", color: "#451a03" },
+    { id: 24, name: "PixelVIP Maroon",         layout: "vip",         bg: "linear-gradient(180deg, #fff5f7 0%, #fce7f3 100%)", btn: "linear-gradient(90deg, #881337, #be123c)", color: "#2a0813" },
+    { id: 25, name: "PixelSheet Clean Blue",   layout: "sheet",       bg: "#eff6ff", btn: "linear-gradient(90deg, #1d4ed8, #3b82f6)", color: "#0f172a" },
+    { id: 26, name: "Mint Fresh Pro",          layout: "left-dp",     bg: "#ecfdf5", btn: "linear-gradient(90deg, #10b981, #047857)", color: "#064e3b" },
+    { id: 27, name: "Lavender Mist",           layout: "split-right", bg: "linear-gradient(135deg, #f3e8ff, #e9d5ff)", btn: "linear-gradient(90deg, #9333ea, #7e22ce)", color: "#3b0764" },
+    { id: 28, name: "Coral Berry Light",       layout: "hero-banner", bg: "linear-gradient(180deg, #fff1f2 0%, #ffe4e6 100%)", btn: "linear-gradient(90deg, #fb7185, #e11d48)", color: "#1f2937" },
+    { id: 29, name: "Nordic Snow Minimal",     layout: "steps",       bg: "#f8fafc", btn: "linear-gradient(90deg, #0284c7, #2563eb)", color: "#0f172a" },
+    { id: 30, name: "Twilight Indigo",         layout: "lock",        bg: "linear-gradient(135deg, #1e1b4b, #0f172a)", btn: "linear-gradient(90deg, #6366f1, #4f46e5)", color: "#eef2ff" },
+    { id: 31, name: "Deep Nebula Cosmic",      layout: "story",       bg: "radial-gradient(circle at top, #312e81, #030712 85%)", btn: "linear-gradient(90deg, #6366f1, #a855f7)", color: "#f8fafc" },
+    { id: 32, name: "Solar Eclipse Amber",     layout: "stats-grid",  bg: "radial-gradient(circle at top, #451a03, #090301 85%)", btn: "linear-gradient(90deg, #f59e0b, #ea580c)", color: "#fef3c7" },
+    { id: 33, name: "Aurora Sky Green",        layout: "social-feed", bg: "linear-gradient(135deg, #064e3b, #0f172a)", btn: "linear-gradient(90deg, #10b981, #0ea5e9)", color: "#ecfdf5" },
+    { id: 34, name: "Forest Moss Dark",        layout: "photo-hero",  bg: "linear-gradient(180deg, #14281d 0%, #060e0a 100%)", btn: "linear-gradient(90deg, #22c55e, #15803d)", color: "#ecfdf5" },
+    { id: 35, name: "Desert Rose Clay",        layout: "left-dp",     bg: "linear-gradient(180deg, #3b1c1f 0%, #160a0b 100%)", btn: "linear-gradient(90deg, #e11d48, #be123c)", color: "#ffe4e6" },
+    { id: 36, name: "Dark Obsidian Pro",       layout: "paper",       bg: "#09090b", btn: "linear-gradient(90deg, #0284c7, #2563eb)", color: "#fafafa" },
+    { id: 37, name: "Marble & Gold Leaf",      layout: "vip",         bg: "linear-gradient(135deg, #111827 0%, #030712 100%)", btn: "linear-gradient(90deg, #d97706, #92400e)", color: "#fef9c3" },
+    { id: 38, name: "Crimson Midnight Film",   layout: "film",        bg: "#120307", btn: "linear-gradient(90deg, #f43f5e, #9f1239)", color: "#fff" },
+    { id: 39, name: "Quantum Blue Grid",       layout: "cyber-min",   bg: "linear-gradient(135deg, #0a192f 0%, #020c1b 100%)", btn: "linear-gradient(90deg, #0ea5e9, #2563eb)", color: "#e6f1ff" },
+    { id: 40, name: "Ultraviolet Prism",       layout: "split-right", bg: "linear-gradient(135deg, #2e0249 0%, #090112 100%)", btn: "linear-gradient(90deg, #a855f7, #ec4899)", color: "#faf5ff" }
   ];
 
   let activeTheme = themes[0];
 
   function buildCarousel() {
     const track = document.getElementById("designCarousel");
-    const dots = document.getElementById("dotsRow");
     const sel = document.getElementById("themeSelect");
     const displayName = (tgUser.first_name || "YOUR NAME").toUpperCase();
     const displayHandle = tgUser.username ? "@" + tgUser.username : "@id" + tgUser.id;
     const dpHtml = tgUser.photo_url ? `<img src="${tgUser.photo_url}">` : displayName[0];
+    const encTitle = encodeURIComponent(displayName);
+    const encDp = encodeURIComponent(tgUser.photo_url || "");
 
     track.innerHTML = "";
-    dots.innerHTML = "";
     sel.innerHTML = "";
 
     themes.forEach((t, idx) => {
       track.innerHTML += `
         <div class="phone-card ${idx===0?'selected':''}" id="pcard-${idx}" style="background:${t.bg};color:${t.color};" onclick="pickCard(${idx})">
           <div class="card-top-bar">
-            <span class="theme-pill">${idx + 1}/8 · ${t.name}</span>
+            <span class="theme-pill">${t.id}/40 · ${t.layout}</span>
             <span class="theme-pill">LIVE</span>
           </div>
           <div class="card-center">
             <div class="card-dp">${dpHtml}</div>
             <div class="card-name">${displayName}</div>
             <div class="card-handle">${displayHandle}</div>
-            <div class="card-sub">Join our official Telegram channel for daily updates & alerts.</div>
-            <button class="join-tg-btn" onclick="event.stopPropagation(); pickCard(${idx}); chooseSwipedDesign();">JOIN TELEGRAM</button>
+            <div class="card-sub">Telegram Premium Access • Join for Daily Update</div>
+            <button class="join-tg-btn" style="background:${t.btn};" onclick="event.stopPropagation(); pickCard(${idx}); chooseSwipedDesign();">✈ JOIN TELEGRAM →</button>
+            <a class="preview-link" href="/api/page-handler?preview_theme=${t.id}&title=${encTitle}&dp=${encDp}" target="_blank" onclick="event.stopPropagation();">👁 Live Preview</a>
           </div>
-          <div class="card-footer-txt">⚡ Powered by @rejiyaxclickbot</div>
+          <div class="card-footer-txt">Landing Page Created by Rojieads</div>
         </div>
       `;
-      dots.innerHTML += `<div class="dot ${idx===0?'active':''}" id="dot-${idx}"></div>`;
-      sel.innerHTML += `<option value="${t.id}">${t.name}</option>`;
+      sel.innerHTML += `<option value="${t.id}">${t.id}. ${t.name} (${t.layout})</option>`;
     });
 
     track.addEventListener("scroll", () => {
@@ -275,9 +316,9 @@
   function updateActiveState(idx) {
     activeTheme = themes[idx];
     document.querySelectorAll(".phone-card").forEach((c, i) => c.classList.toggle("selected", i === idx));
-    document.querySelectorAll(".dot").forEach((d, i) => d.classList.toggle("active", i === idx));
     document.getElementById("chosenName").innerText = activeTheme.name;
-    document.getElementById("themeSelect").value = activeTheme.id;
+    document.getElementById("counterTxt").innerText = `${activeTheme.id} / ${themes.length}`;
+    document.getElementById("themeSelect").value = String(activeTheme.id);
   }
 
   function pickCard(idx) {
@@ -288,7 +329,7 @@
   }
 
   function chooseSwipedDesign() {
-    document.getElementById("themeSelect").value = activeTheme.id;
+    document.getElementById("themeSelect").value = String(activeTheme.id);
     if (currentBalance < 1500) {
       alert(`🎨 आपने "${activeTheme.name}" डिज़ाइन चुना है!\n\nइसे लाइव करने के लिए पहले वॉलेट में पेमेंट डालकर UTR और स्क्रीनशॉट सबमिट करें।`);
       switchTab("wallet");
@@ -375,4 +416,84 @@
         ]]
       }));
 
-      await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendPhoto`, { method: "POST", body: formD
+      await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendPhoto`, { method: "POST", body: formData });
+      alert("✅ पेमेंट प्रूफ सबमिट हो गया! अप्रूव होते ही आपके वॉलेट में फंड जुड़ जाएगा।");
+      document.getElementById("payAmount").value = "";
+      document.getElementById("payUtr").value = "";
+      fileInput.value = "";
+    } catch (e) {
+      alert("Error: " + e.message);
+    } finally {
+      btn.disabled = false;
+      btn.innerText = "✅ Submit Payment for Verification";
+    }
+  }
+
+  async function createLandingPage() {
+    const planPrice = Number(document.getElementById("planSelect").value);
+    if (currentBalance < planPrice) {
+      alert(`⚠️ इस प्लान के लिए ₹${planPrice} चाहिए। पहले वॉलेट में फंड जोड़ें।`);
+      switchTab("wallet");
+      return;
+    }
+    const bot_token = document.getElementById("inBotToken").value.trim();
+    const channel_id = document.getElementById("inChannelId").value.trim();
+    const pixel_id = document.getElementById("inPixelId").value.trim();
+    const capi_token = document.getElementById("inCapiToken").value.trim();
+    const theme_id = Number(document.getElementById("themeSelect").value) || 1;
+
+    if (!bot_token || !channel_id) {
+      alert("⚠️ Bot Token और Channel ID ज़रूरी हैं!");
+      return;
+    }
+
+    const btn = document.getElementById("launchBtn");
+    btn.disabled = true; btn.innerText = "⏳ Launching Page...";
+
+    try {
+      const res = await fetch("/api/create-page", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          owner_name: tgUser.first_name || "User",
+          bot_token,
+          channel_id,
+          pixel_id,
+          capi_token,
+          theme_id
+        })
+      });
+      const data = await res.json();
+      if (!data.success) throw new Error(data.error || "Failed to create page");
+      alert("🎉 आपका लैंडिंग पेज लाइव हो गया है!\nLink: " + data.landing_url);
+      switchTab("pages");
+      loadUserPages();
+    } catch (e) {
+      alert("Error: " + e.message);
+    } finally {
+      btn.disabled = false;
+      btn.innerText = "🚀 Launch My Page Now";
+    }
+  }
+
+  async function loadUserPages() {
+    const list = document.getElementById("pagesList");
+    const { data } = await sb.from("saas_pages").select("*").order("created_at", { ascending: false }).limit(20);
+    if (!data || !data.length) {
+      list.innerHTML = `<div class="card" style="text-align:center;color:#94a3b8;font-size:13px;">अभी कोई पेज नहीं बना है।</div>`;
+      return;
+    }
+    list.innerHTML = data.map(p => `
+      <div class="card">
+        <div style="font-weight:800;font-size:14px;margin-bottom:4px;">${p.channel_title || p.slug}</div>
+        <div style="font-size:11px;color:#38bdf8;margin-bottom:8px;">Theme #${p.theme_id || 1}</div>
+        <a href="/p/${p.slug}" target="_blank" style="color:#10b981;font-size:12px;font-weight:700;text-decoration:none;">🔗 Open Live Page →</a>
+      </div>
+    `).join("");
+  }
+
+  buildCarousel();
+  initUser();
+</script>
+</body>
+</html>
