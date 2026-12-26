@@ -1,51 +1,51 @@
 const THEMES = {
-  // 1-8: Featured Layouts (Left DP, Right Floating, Banner, Cyber, Photo Hero, Steps, Stats, Feed)
-  1:  { name: 'Left-DP Crimson Split', layout: 'left-dp',     bg: 'linear-gradient(180deg, #1a050a 0%, #090306 100%)', card: 'rgba(26,10,16,0.92)', text: '#ffffff', muted: '#fda4af', accent: '#f43f5e', btn: 'linear-gradient(90deg, #e11d48, #be123c)', btnAnim: 'btnPop',    dpAnim: 'dpGlow',  countdown: false },
-  2:  { name: 'Right-DP Gold VIP',     layout: 'split-right', bg: 'radial-gradient(circle at top right, #2e1f05, #090702 80%)', card: 'rgba(24,18,8,0.94)', text: '#fef3c7', muted: '#d6bc8b', accent: '#f59e0b', btn: 'linear-gradient(90deg, #f59e0b, #d97706)', btnAnim: 'btnShine',  dpAnim: 'dpOrbit', countdown: false },
-  3:  { name: 'Banner Review Card',    layout: 'hero-banner', bg: '#090d16', card: '#111827', text: '#f8fafc', muted: '#94a3b8', accent: '#f43f5e', btn: 'linear-gradient(90deg, #f43f5e, #e11d48)', btnAnim: 'btnPulse',  dpAnim: 'dpRing',  countdown: false },
-  4:  { name: 'Cyber Minimal Purple',  layout: 'cyber-min',   bg: 'linear-gradient(135deg, #0b0618 0%, #160c2e 100%)', card: 'rgba(18,12,34,0.92)', text: '#ffffff', muted: '#c4b5fd', accent: '#a855f7', btn: 'linear-gradient(90deg, #8b5cf6, #06b6d4)', btnAnim: 'btnBounce', dpAnim: 'dpRadar', countdown: false },
-  5:  { name: 'Photo Hero Coral',      layout: 'photo-hero',  bg: '#0c0a09', card: '#171412', text: '#fafaf9', muted: '#d6d3d1', accent: '#fb7185', btn: 'linear-gradient(90deg, #fb7185, #e11d48)', btnAnim: 'btnWiggle', dpAnim: 'dpPulse', countdown: false },
-  6:  { name: '3-Step Emerald Flow',   layout: 'steps',       bg: 'radial-gradient(circle at top, #052e22, #020c09 85%)', card: 'rgba(6,36,27,0.94)', text: '#ecfdf5', muted: '#6ee7b7', accent: '#10b981', btn: 'linear-gradient(90deg, #10b981, #059669)', btnAnim: 'btnShine',  dpAnim: 'dpSweep', countdown: false },
-  7:  { name: 'VIP Stats Gold Grid',   layout: 'stats-grid',  bg: 'radial-gradient(circle at top, #271b06, #070502 85%)', card: 'rgba(20,15,6,0.95)', text: '#fef9c3', muted: '#fde047', accent: '#eab308', btn: 'linear-gradient(90deg, #eab308, #ca8a04)', btnAnim: 'btnPop',    dpAnim: 'dpGlow',  countdown: false },
-  8:  { name: 'Live Social Feed Blue', layout: 'social-feed', bg: 'linear-gradient(180deg, #071022 0%, #03060d 100%)', card: 'rgba(13,22,42,0.94)', text: '#f0f9ff', muted: '#93c5fd', accent: '#3b82f6', btn: 'linear-gradient(90deg, #3b82f6, #6366f1)', btnAnim: 'btnPulse',  dpAnim: 'dpRing',  countdown: false },
+  // 1-8: Featured Poster Layouts
+  1:  { name: 'Left-DP Crimson Split', layout: 'left-dp',     bg: 'radial-gradient(circle at top left, #4a0b16 0%, #1a050a 50%, #090306 100%)', card: 'rgba(26,10,16,0.92)', text: '#ffffff', muted: '#fda4af', accent: '#f43f5e', btn: 'linear-gradient(90deg, #e11d48, #be123c)', btnAnim: 'btnPop',    dpAnim: 'dpGlow',  countdown: false },
+  2:  { name: 'Right-DP Gold VIP',     layout: 'split-right', bg: 'radial-gradient(circle at top right, #3d2806 0%, #140d02 65%, #090702 100%)', card: 'rgba(24,18,8,0.94)', text: '#fef3c7', muted: '#d6bc8b', accent: '#f59e0b', btn: 'linear-gradient(90deg, #f59e0b, #d97706)', btnAnim: 'btnShine',  dpAnim: 'dpOrbit', countdown: false },
+  3:  { name: 'Banner Review Card',    layout: 'hero-banner', bg: 'linear-gradient(180deg, #1e293b 0%, #090d16 100%)', card: '#111827', text: '#f8fafc', muted: '#94a3b8', accent: '#f43f5e', btn: 'linear-gradient(90deg, #f43f5e, #e11d48)', btnAnim: 'btnPulse',  dpAnim: 'dpRing',  countdown: false },
+  4:  { name: 'Cyber Minimal Purple',  layout: 'cyber-min',   bg: 'linear-gradient(135deg, #12082b 0%, #0b0618 100%)', card: 'rgba(18,12,34,0.92)', text: '#ffffff', muted: '#c4b5fd', accent: '#a855f7', btn: 'linear-gradient(90deg, #8b5cf6, #06b6d4)', btnAnim: 'btnBounce', dpAnim: 'dpRadar', countdown: false },
+  5:  { name: 'Photo Hero Coral',      layout: 'photo-hero',  bg: 'linear-gradient(180deg, #2b1116 0%, #0c0a09 100%)', card: '#171412', text: '#fafaf9', muted: '#d6d3d1', accent: '#fb7185', btn: 'linear-gradient(90deg, #fb7185, #e11d48)', btnAnim: 'btnWiggle', dpAnim: 'dpPulse', countdown: false },
+  6:  { name: '3-Step Emerald Flow',   layout: 'steps',       bg: 'radial-gradient(circle at top, #064e3b 0%, #052e22 45%, #020c09 100%)', card: 'rgba(6,36,27,0.94)', text: '#ecfdf5', muted: '#6ee7b7', accent: '#10b981', btn: 'linear-gradient(90deg, #10b981, #059669)', btnAnim: 'btnShine',  dpAnim: 'dpSweep', countdown: false },
+  7:  { name: 'VIP Stats Gold Grid',   layout: 'stats-grid',  bg: 'radial-gradient(circle at top, #362507 0%, #140d03 60%, #070502 100%)', card: 'rgba(20,15,6,0.95)', text: '#fef9c3', muted: '#fde047', accent: '#eab308', btn: 'linear-gradient(90deg, #eab308, #ca8a04)', btnAnim: 'btnPop',    dpAnim: 'dpGlow',  countdown: false },
+  8:  { name: 'Live Social Feed Blue', layout: 'social-feed', bg: 'linear-gradient(180deg, #0b1b3a 0%, #071022 60%, #03060d 100%)', card: 'rgba(13,22,42,0.94)', text: '#f0f9ff', muted: '#93c5fd', accent: '#3b82f6', btn: 'linear-gradient(90deg, #3b82f6, #6366f1)', btnAnim: 'btnPulse',  dpAnim: 'dpRing',  countdown: false },
 
   // 9-20: Dark Luxury, Neon & Cyberpunk Variants
-  9:  { name: 'Obsidian Gold',         layout: 'vip',         bg: 'radial-gradient(circle at top, #291d05, #090702 85%)', card: 'rgba(22,16,5,0.94)', text: '#fef3c7', muted: '#d6bc8b', accent: '#f59e0b', btn: 'linear-gradient(90deg, #f59e0b, #b45309)', btnAnim: 'btnShine',  dpAnim: 'dpOrbit', countdown: false },
-  10: { name: 'Royal Crimson VIP',     layout: 'left-dp',     bg: 'radial-gradient(circle at top, #4c0519, #0f0206 85%)', card: 'rgba(32,5,14,0.92)', text: '#fff1f2', muted: '#fda4af', accent: '#fb7185', btn: 'linear-gradient(90deg, #e11d48, #9f1239)', btnAnim: 'btnPop',    dpAnim: 'dpRadar', countdown: false },
-  11: { name: 'Carbon Emerald',        layout: 'stats-grid',  bg: 'radial-gradient(circle at top, #064e3b, #02140e 85%)', card: 'rgba(5,32,24,0.92)', text: '#ecfdf5', muted: '#6ee7b7', accent: '#10b981', btn: 'linear-gradient(90deg, #10b981, #047857)', btnAnim: 'btnPulse',  dpAnim: 'dpPulse', countdown: false },
+  9:  { name: 'Obsidian Gold',         layout: 'vip',         bg: 'radial-gradient(circle at top, #382707 0%, #140e02 55%, #090702 100%)', card: 'rgba(22,16,5,0.94)', text: '#fef3c7', muted: '#d6bc8b', accent: '#f59e0b', btn: 'linear-gradient(90deg, #f59e0b, #b45309)', btnAnim: 'btnShine',  dpAnim: 'dpOrbit', countdown: false },
+  10: { name: 'Royal Crimson VIP',     layout: 'left-dp',     bg: 'radial-gradient(circle at top, #6b0824 0%, #24030c 60%, #0f0206 100%)', card: 'rgba(32,5,14,0.92)', text: '#fff1f2', muted: '#fda4af', accent: '#fb7185', btn: 'linear-gradient(90deg, #e11d48, #9f1239)', btnAnim: 'btnPop',    dpAnim: 'dpRadar', countdown: false },
+  11: { name: 'Carbon Emerald',        layout: 'stats-grid',  bg: 'radial-gradient(circle at top, #065f46 0%, #032118 60%, #02140e 100%)', card: 'rgba(5,32,24,0.92)', text: '#ecfdf5', muted: '#6ee7b7', accent: '#10b981', btn: 'linear-gradient(90deg, #10b981, #047857)', btnAnim: 'btnPulse',  dpAnim: 'dpPulse', countdown: false },
   12: { name: 'Midnight Sapphire',     layout: 'story',       bg: '#050814', card: 'rgba(10,15,30,0.82)', text: '#ffffff', muted: '#cbd5e1', accent: '#3b82f6', btn: 'linear-gradient(90deg, #2563eb, #0ea5e9)', btnAnim: 'btnBounce', dpAnim: 'dpGlow',  countdown: false },
-  13: { name: 'Rose Gold Velvet',      layout: 'photo-hero',  bg: 'linear-gradient(135deg, #2d121a 0%, #0f0609 100%)', card: 'rgba(38,16,24,0.92)', text: '#ffe4e6', muted: '#fda4af', accent: '#f472b6', btn: 'linear-gradient(90deg, #ec4899, #be185d)', btnAnim: 'btnShine',  dpAnim: 'dpSweep', countdown: false },
-  14: { name: 'Smoked Bronze',         layout: 'split-right', bg: 'radial-gradient(circle at top, #3b1d0c, #0f0703 85%)', card: 'rgba(34,18,10,0.92)', text: '#ffedd5', muted: '#fdba74', accent: '#f97316', btn: 'linear-gradient(90deg, #f97316, #c2410c)', btnAnim: 'btnPop',    dpAnim: 'dpRing',  countdown: false },
-  15: { name: 'Cyan Matrix HUD',       layout: 'cyber-min',   bg: 'linear-gradient(135deg, #02181c 0%, #040d12 100%)', card: 'rgba(5,26,32,0.92)', text: '#ecfeff', muted: '#67e8f9', accent: '#06b6d4', btn: 'linear-gradient(90deg, #06b6d4, #0284c7)', btnAnim: 'btnWiggle', dpAnim: 'dpRadar', countdown: false },
-  16: { name: 'Synthwave Neon',        layout: 'film',        bg: 'linear-gradient(135deg, #16042b 0%, #090212 100%)', card: 'rgba(24,8,44,0.92)', text: '#fdf4ff', muted: '#e879f9', accent: '#d946ef', btn: 'linear-gradient(90deg, #ff007f, #7928ca)', btnAnim: 'btnShine',  dpAnim: 'dpOrbit', countdown: false },
-  17: { name: 'Toxic Lime Gaming',     layout: 'steps',       bg: 'radial-gradient(circle at top, #1a2e05, #060a02 85%)', card: 'rgba(18,30,6,0.94)', text: '#f7fee7', muted: '#bef264', accent: '#84cc16', btn: 'linear-gradient(90deg, #84cc16, #4d7c0f)', btnAnim: 'btnBounce', dpAnim: 'dpPulse', countdown: false },
-  18: { name: 'Hot Magenta Arcade',    layout: 'hero-banner', bg: 'linear-gradient(135deg, #3b0724 0%, #12020b 100%)', card: 'rgba(34,7,22,0.92)', text: '#fdf2f8', muted: '#f472b6', accent: '#ec4899', btn: 'linear-gradient(90deg, #ec4899, #db2777)', btnAnim: 'btnPop',    dpAnim: 'dpGlow',  countdown: false },
-  19: { name: 'Plasma Glitch Violet',  layout: 'social-feed', bg: 'linear-gradient(135deg, #2e1065, #0f0524)', card: 'rgba(30,14,66,0.92)', text: '#f5f3ff', muted: '#c4b5fd', accent: '#a855f7', btn: 'linear-gradient(90deg, #9333ea, #6366f1)', btnAnim: 'btnWiggle', dpAnim: 'dpSweep', countdown: false },
-  20: { name: 'Inferno Lava Orange',   layout: 'pulse',       bg: 'radial-gradient(circle at top, #431407, #0c0401 85%)', card: 'rgba(35,10,5,0.92)', text: '#fff7ed', muted: '#fdba74', accent: '#f97316', btn: 'linear-gradient(90deg, #f97316, #dc2626)', btnAnim: 'btnPulse',  dpAnim: 'dpRadar', countdown: false },
+  13: { name: 'Rose Gold Velvet',      layout: 'photo-hero',  bg: 'linear-gradient(135deg, #421926 0%, #1c0a10 55%, #0f0609 100%)', card: 'rgba(38,16,24,0.92)', text: '#ffe4e6', muted: '#fda4af', accent: '#f472b6', btn: 'linear-gradient(90deg, #ec4899, #be185d)', btnAnim: 'btnShine',  dpAnim: 'dpSweep', countdown: false },
+  14: { name: 'Smoked Bronze',         layout: 'split-right', bg: 'radial-gradient(circle at top, #4d250f 0%, #1c0d05 60%, #0f0703 100%)', card: 'rgba(34,18,10,0.92)', text: '#ffedd5', muted: '#fdba74', accent: '#f97316', btn: 'linear-gradient(90deg, #f97316, #c2410c)', btnAnim: 'btnPop',    dpAnim: 'dpRing',  countdown: false },
+  15: { name: 'Cyan Matrix HUD',       layout: 'cyber-min',   bg: 'linear-gradient(rgba(6,182,212,0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(6,182,212,0.08) 1px, transparent 1px), linear-gradient(135deg, #022026 0%, #040d12 100%)', card: 'rgba(5,26,32,0.92)', text: '#ecfeff', muted: '#67e8f9', accent: '#06b6d4', btn: 'linear-gradient(90deg, #06b6d4, #0284c7)', btnAnim: 'btnWiggle', dpAnim: 'dpRadar', countdown: false },
+  16: { name: 'Synthwave Neon',        layout: 'film',        bg: 'linear-gradient(180deg, #240642 0%, #120321 55%, #090212 100%)', card: 'rgba(24,8,44,0.92)', text: '#fdf4ff', muted: '#e879f9', accent: '#d946ef', btn: 'linear-gradient(90deg, #ff007f, #7928ca)', btnAnim: 'btnShine',  dpAnim: 'dpOrbit', countdown: false },
+  17: { name: 'Toxic Lime Gaming',     layout: 'steps',       bg: 'radial-gradient(circle at top, #274507 0%, #0e1a03 60%, #060a02 100%)', card: 'rgba(18,30,6,0.94)', text: '#f7fee7', muted: '#bef264', accent: '#84cc16', btn: 'linear-gradient(90deg, #84cc16, #4d7c0f)', btnAnim: 'btnBounce', dpAnim: 'dpPulse', countdown: false },
+  18: { name: 'Hot Magenta Arcade',    layout: 'hero-banner', bg: 'linear-gradient(135deg, #520a33 0%, #240416 60%, #12020b 100%)', card: 'rgba(34,7,22,0.92)', text: '#fdf2f8', muted: '#f472b6', accent: '#ec4899', btn: 'linear-gradient(90deg, #ec4899, #db2777)', btnAnim: 'btnPop',    dpAnim: 'dpGlow',  countdown: false },
+  19: { name: 'Plasma Glitch Violet',  layout: 'social-feed', bg: 'linear-gradient(135deg, #3b1385 0%, #1c093d 55%, #0f0524 100%)', card: 'rgba(30,14,66,0.92)', text: '#f5f3ff', muted: '#c4b5fd', accent: '#a855f7', btn: 'linear-gradient(90deg, #9333ea, #6366f1)', btnAnim: 'btnWiggle', dpAnim: 'dpSweep', countdown: false },
+  20: { name: 'Inferno Lava Orange',   layout: 'pulse',       bg: 'radial-gradient(circle at bottom, #7c2d12 0%, #2e0d05 55%, #0c0401 100%)', card: 'rgba(35,10,5,0.92)', text: '#fff7ed', muted: '#fdba74', accent: '#f97316', btn: 'linear-gradient(90deg, #f97316, #dc2626)', btnAnim: 'btnPulse',  dpAnim: 'dpRadar', countdown: false },
 
   // 21-30: Glassmorphism, Aurora & Light Clean Themes
-  21: { name: 'Arctic Frost Glass',    layout: 'lock',        bg: 'linear-gradient(135deg, #0c4a6e, #082f49)', card: 'rgba(12,52,78,0.88)', text: '#f0f9ff', muted: '#bae6fd', accent: '#38bdf8', btn: 'linear-gradient(90deg, #0ea5e9, #0284c7)', btnAnim: 'btnShine',  dpAnim: 'dpRing',  countdown: false },
-  22: { name: 'Ocean Teal Mesh',       layout: 'sheet',       bg: 'linear-gradient(135deg, #134e4a, #042f2e)', card: 'rgba(15,62,58,0.90)', text: '#f0fdfa', muted: '#5eead4', accent: '#14b8a6', btn: 'linear-gradient(90deg, #14b8a6, #0d9488)', btnAnim: 'btnPop',    dpAnim: 'dpPulse', countdown: false },
-  23: { name: 'Solar Flare Gold',      layout: 'paper',       bg: '#fffbeb', card: '#ffffff', text: '#451a03', muted: '#78350f', accent: '#d97706', btn: 'linear-gradient(90deg, #f59e0b, #b45309)', btnAnim: 'btnBounce', dpAnim: 'dpOrbit', countdown: false },
+  21: { name: 'Arctic Frost Glass',    layout: 'lock',        bg: 'linear-gradient(135deg, #0c4a6e 0%, #072f49 100%)', card: 'rgba(12,52,78,0.88)', text: '#f0f9ff', muted: '#bae6fd', accent: '#38bdf8', btn: 'linear-gradient(90deg, #0ea5e9, #0284c7)', btnAnim: 'btnShine',  dpAnim: 'dpRing',  countdown: false },
+  22: { name: 'Ocean Teal Mesh',       layout: 'sheet',       bg: 'linear-gradient(135deg, #115e59 0%, #042f2e 100%)', card: 'rgba(15,62,58,0.90)', text: '#f0fdfa', muted: '#5eead4', accent: '#14b8a6', btn: 'linear-gradient(90deg, #14b8a6, #0d9488)', btnAnim: 'btnPop',    dpAnim: 'dpPulse', countdown: false },
+  23: { name: 'Solar Flare Gold',      layout: 'paper',       bg: 'linear-gradient(180deg, #fef3c7 0%, #fde68a 100%)', card: '#ffffff', text: '#451a03', muted: '#78350f', accent: '#d97706', btn: 'linear-gradient(90deg, #f59e0b, #b45309)', btnAnim: 'btnBounce', dpAnim: 'dpOrbit', countdown: false },
   24: { name: 'PixelVIP Maroon',       layout: 'vip',         bg: 'linear-gradient(180deg, #fff5f7 0%, #fce7f3 100%)', card: '#ffffff', text: '#2a0813', muted: '#70384b', accent: '#881337', btn: 'linear-gradient(90deg, #881337, #be123c)', btnAnim: 'btnPop',    dpAnim: 'dpSweep', countdown: false },
-  25: { name: 'PixelSheet Clean Blue', layout: 'sheet',       bg: '#eff6ff', card: '#ffffff', text: '#0f172a', muted: '#475569', accent: '#2563eb', btn: 'linear-gradient(90deg, #1d4ed8, #3b82f6)', btnAnim: 'btnWiggle', dpAnim: 'dpRing',  countdown: false },
-  26: { name: 'Mint Fresh Pro',        layout: 'left-dp',     bg: '#ecfdf5', card: '#ffffff', text: '#064e3b', muted: '#374151', accent: '#059669', btn: 'linear-gradient(90deg, #10b981, #047857)', btnAnim: 'btnShine',  dpAnim: 'dpPulse', countdown: false },
-  27: { name: 'Lavender Mist',         layout: 'split-right', bg: 'linear-gradient(135deg, #f3e8ff, #e9d5ff)', card: '#ffffff', text: '#3b0764', muted: '#6b21a8', accent: '#9333ea', btn: 'linear-gradient(90deg, #9333ea, #7e22ce)', btnAnim: 'btnPop',    dpAnim: 'dpGlow',  countdown: false },
-  28: { name: 'Coral Berry Light',     layout: 'hero-banner', bg: 'linear-gradient(180deg, #fff1f2 0%, #ffe4e6 100%)', card: '#ffffff', text: '#1f2937', muted: '#6b7280', accent: '#f43f5e', btn: 'linear-gradient(90deg, #fb7185, #e11d48)', btnAnim: 'btnPulse',  dpAnim: 'dpOrbit', countdown: false },
-  29: { name: 'Nordic Snow Minimal',   layout: 'steps',       bg: '#f8fafc', card: '#ffffff', text: '#0f172a', muted: '#64748b', accent: '#0284c7', btn: 'linear-gradient(90deg, #0284c7, #2563eb)', btnAnim: 'btnBounce', dpAnim: 'dpRing',  countdown: false },
-  30: { name: 'Twilight Indigo',       layout: 'lock',        bg: 'linear-gradient(135deg, #1e1b4b, #0f172a)', card: 'rgba(30,27,75,0.92)', text: '#eef2ff', muted: '#a5b4fc', accent: '#6366f1', btn: 'linear-gradient(90deg, #6366f1, #4f46e5)', btnAnim: 'btnShine',  dpAnim: 'dpRadar', countdown: false },
+  25: { name: 'PixelSheet Clean Blue', layout: 'sheet',       bg: 'linear-gradient(180deg, #dbeafe 0%, #eff6ff 100%)', card: '#ffffff', text: '#0f172a', muted: '#475569', accent: '#2563eb', btn: 'linear-gradient(90deg, #1d4ed8, #3b82f6)', btnAnim: 'btnWiggle', dpAnim: 'dpRing',  countdown: false },
+  26: { name: 'Mint Fresh Pro',        layout: 'left-dp',     bg: 'linear-gradient(180deg, #d1fae5 0%, #ecfdf5 100%)', card: '#ffffff', text: '#064e3b', muted: '#374151', accent: '#059669', btn: 'linear-gradient(90deg, #10b981, #047857)', btnAnim: 'btnShine',  dpAnim: 'dpPulse', countdown: false },
+  27: { name: 'Lavender Mist',         layout: 'split-right', bg: 'linear-gradient(135deg, #f3e8ff 0%, #e9d5ff 100%)', card: '#ffffff', text: '#3b0764', muted: '#6b21a8', accent: '#9333ea', btn: 'linear-gradient(90deg, #9333ea, #7e22ce)', btnAnim: 'btnPop',    dpAnim: 'dpGlow',  countdown: false },
+  28: { name: 'Coral Berry Light',     layout: 'hero-banner', bg: 'linear-gradient(180deg, #ffe4e6 0%, #fff1f2 100%)', card: '#ffffff', text: '#1f2937', muted: '#6b7280', accent: '#f43f5e', btn: 'linear-gradient(90deg, #fb7185, #e11d48)', btnAnim: 'btnPulse',  dpAnim: 'dpOrbit', countdown: false },
+  29: { name: 'Nordic Snow Minimal',   layout: 'steps',       bg: 'linear-gradient(180deg, #e2e8f0 0%, #f8fafc 100%)', card: '#ffffff', text: '#0f172a', muted: '#64748b', accent: '#0284c7', btn: 'linear-gradient(90deg, #0284c7, #2563eb)', btnAnim: 'btnBounce', dpAnim: 'dpRing',  countdown: false },
+  30: { name: 'Twilight Indigo',       layout: 'lock',        bg: 'linear-gradient(135deg, #312e81 0%, #1e1b4b 55%, #0f172a 100%)', card: 'rgba(30,27,75,0.92)', text: '#eef2ff', muted: '#a5b4fc', accent: '#6366f1', btn: 'linear-gradient(90deg, #6366f1, #4f46e5)', btnAnim: 'btnShine',  dpAnim: 'dpRadar', countdown: false },
 
   // 31-40: Cosmic, Nature, Artistic & Special FX Themes
-  31: { name: 'Deep Nebula Cosmic',    layout: 'story',       bg: 'radial-gradient(circle at top, #312e81, #030712 85%)', card: 'rgba(17,24,39,0.86)', text: '#f8fafc', muted: '#c7d2fe', accent: '#818cf8', btn: 'linear-gradient(90deg, #6366f1, #a855f7)', btnAnim: 'btnPop',    dpAnim: 'dpGlow',  countdown: false },
-  32: { name: 'Solar Eclipse Amber',   layout: 'stats-grid',  bg: 'radial-gradient(circle at top, #451a03, #090301 85%)', card: 'rgba(28,12,4,0.94)', text: '#fef3c7', muted: '#fcd34d', accent: '#f59e0b', btn: 'linear-gradient(90deg, #f59e0b, #ea580c)', btnAnim: 'btnShine',  dpAnim: 'dpOrbit', countdown: false },
-  33: { name: 'Aurora Sky Green',      layout: 'social-feed', bg: 'linear-gradient(135deg, #064e3b, #0f172a)', card: 'rgba(6,40,34,0.92)', text: '#ecfdf5', muted: '#6ee7b7', accent: '#34d399', btn: 'linear-gradient(90deg, #10b981, #0ea5e9)', btnAnim: 'btnPulse',  dpAnim: 'dpSweep', countdown: false },
-  34: { name: 'Forest Moss Dark',      layout: 'photo-hero',  bg: 'linear-gradient(180deg, #14281d 0%, #060e0a 100%)', card: 'rgba(16,32,24,0.94)', text: '#ecfdf5', muted: '#86efac', accent: '#22c55e', btn: 'linear-gradient(90deg, #22c55e, #15803d)', btnAnim: 'btnBounce', dpAnim: 'dpRing',  countdown: false },
-  35: { name: 'Desert Rose Clay',      layout: 'left-dp',     bg: 'linear-gradient(180deg, #3b1c1f 0%, #160a0b 100%)', card: 'rgba(42,20,23,0.94)', text: '#ffe4e6', muted: '#fda4af', accent: '#fb7185', btn: 'linear-gradient(90deg, #e11d48, #be123c)', btnAnim: 'btnWiggle', dpAnim: 'dpPulse', countdown: false },
-  36: { name: 'Dark Obsidian Pro',     layout: 'paper',       bg: '#09090b', card: '#141418', text: '#fafafa', muted: '#a1a1aa', accent: '#38bdf8', btn: 'linear-gradient(90deg, #0284c7, #2563eb)', btnAnim: 'btnShine',  dpAnim: 'dpSweep', countdown: false },
-  37: { name: 'Marble & Gold Leaf',    layout: 'vip',         bg: 'linear-gradient(135deg, #111827 0%, #030712 100%)', card: 'rgba(17,24,39,0.95)', text: '#fef9c3', muted: '#fde68a', accent: '#d97706', btn: 'linear-gradient(90deg, #d97706, #92400e)', btnAnim: 'btnPop',    dpAnim: 'dpOrbit', countdown: false },
-  38: { name: 'Crimson Midnight Film', layout: 'film',        bg: '#120307', card: '#1f070e', text: '#ffffff', muted: '#fda4af', accent: '#f43f5e', btn: 'linear-gradient(90deg, #f43f5e, #9f1239)', btnAnim: 'btnShine',  dpAnim: 'dpGlow',  countdown: false },
-  39: { name: 'Quantum Blue Grid',     layout: 'cyber-min',   bg: 'linear-gradient(135deg, #0a192f 0%, #020c1b 100%)', card: 'rgba(10,25,47,0.94)', text: '#e6f1ff', muted: '#64ffda', accent: '#38bdf8', btn: 'linear-gradient(90deg, #0ea5e9, #2563eb)', btnAnim: 'btnPulse',  dpAnim: 'dpRadar', countdown: false },
-  40: { name: 'Ultraviolet Prism',     layout: 'split-right', bg: 'linear-gradient(135deg, #2e0249 0%, #090112 100%)', card: 'rgba(35,6,56,0.94)', text: '#faf5ff', muted: '#d8b4fe', accent: '#c084fc', btn: 'linear-gradient(90deg, #a855f7, #ec4899)', btnAnim: 'btnPop',    dpAnim: 'dpGlow',  countdown: false }
+  31: { name: 'Deep Nebula Cosmic',    layout: 'story',       bg: 'radial-gradient(circle at 20% 20%, #4338ca 0%, #1e1b4b 45%, #030712 100%)', card: 'rgba(17,24,39,0.86)', text: '#f8fafc', muted: '#c7d2fe', accent: '#818cf8', btn: 'linear-gradient(90deg, #6366f1, #a855f7)', btnAnim: 'btnPop',    dpAnim: 'dpGlow',  countdown: false },
+  32: { name: 'Solar Eclipse Amber',   layout: 'stats-grid',  bg: 'radial-gradient(circle at top, #78350f 0%, #2b1002 55%, #090301 100%)', card: 'rgba(28,12,4,0.94)', text: '#fef3c7', muted: '#fcd34d', accent: '#f59e0b', btn: 'linear-gradient(90deg, #f59e0b, #ea580c)', btnAnim: 'btnShine',  dpAnim: 'dpOrbit', countdown: false },
+  33: { name: 'Aurora Sky Green',      layout: 'social-feed', bg: 'radial-gradient(circle at 80% 10%, #059669 0%, #064e3b 40%, #0f172a 100%)', card: 'rgba(6,40,34,0.92)', text: '#ecfdf5', muted: '#6ee7b7', accent: '#34d399', btn: 'linear-gradient(90deg, #10b981, #0ea5e9)', btnAnim: 'btnPulse',  dpAnim: 'dpSweep', countdown: false },
+  34: { name: 'Forest Moss Dark',      layout: 'photo-hero',  bg: 'linear-gradient(180deg, #1a3a27 0%, #0e2116 55%, #060e0a 100%)', card: 'rgba(16,32,24,0.94)', text: '#ecfdf5', muted: '#86efac', accent: '#22c55e', btn: 'linear-gradient(90deg, #22c55e, #15803d)', btnAnim: 'btnBounce', dpAnim: 'dpRing',  countdown: false },
+  35: { name: 'Desert Rose Clay',      layout: 'left-dp',     bg: 'linear-gradient(180deg, #522429 0%, #2b1215 60%, #160a0b 100%)', card: 'rgba(42,20,23,0.94)', text: '#ffe4e6', muted: '#fda4af', accent: '#fb7185', btn: 'linear-gradient(90deg, #e11d48, #be123c)', btnAnim: 'btnWiggle', dpAnim: 'dpPulse', countdown: false },
+  36: { name: 'Dark Obsidian Pro',     layout: 'paper',       bg: 'linear-gradient(180deg, #18181b 0%, #09090b 100%)', card: '#141418', text: '#fafafa', muted: '#a1a1aa', accent: '#38bdf8', btn: 'linear-gradient(90deg, #0284c7, #2563eb)', btnAnim: 'btnShine',  dpAnim: 'dpSweep', countdown: false },
+  37: { name: 'Marble & Gold Leaf',    layout: 'vip',         bg: 'linear-gradient(125deg, rgba(217,119,6,0.16) 0%, transparent 40%, rgba(217,119,6,0.12) 60%, transparent 80%), linear-gradient(135deg, #1f2937 0%, #030712 100%)', card: 'rgba(17,24,39,0.95)', text: '#fef9c3', muted: '#fde68a', accent: '#d97706', btn: 'linear-gradient(90deg, #d97706, #92400e)', btnAnim: 'btnPop',    dpAnim: 'dpOrbit', countdown: false },
+  38: { name: 'Crimson Midnight Film', layout: 'film',        bg: 'linear-gradient(180deg, #2b0711 0%, #120307 100%)', card: '#1f070e', text: '#ffffff', muted: '#fda4af', accent: '#f43f5e', btn: 'linear-gradient(90deg, #f43f5e, #9f1239)', btnAnim: 'btnShine',  dpAnim: 'dpGlow',  countdown: false },
+  39: { name: 'Quantum Blue Grid',     layout: 'cyber-min',   bg: 'linear-gradient(rgba(56,189,248,0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(56,189,248,0.07) 1px, transparent 1px), linear-gradient(135deg, #0a192f 0%, #020c1b 100%)', card: 'rgba(10,25,47,0.94)', text: '#e6f1ff', muted: '#64ffda', accent: '#38bdf8', btn: 'linear-gradient(90deg, #0ea5e9, #2563eb)', btnAnim: 'btnPulse',  dpAnim: 'dpRadar', countdown: false },
+  40: { name: 'Ultraviolet Prism',     layout: 'split-right', bg: 'radial-gradient(circle at 80% 20%, #6b21a8 0%, #2e0249 45%, #090112 100%)', card: 'rgba(35,6,56,0.94)', text: '#faf5ff', muted: '#d8b4fe', accent: '#c084fc', btn: 'linear-gradient(90deg, #a855f7, #ec4899)', btnAnim: 'btnPop',    dpAnim: 'dpGlow',  countdown: false }
 };
 
 const BOT_UA_REGEX = /(bot|crawl|spider|slurp|facebookexternalhit|facebot|whatsapp|telegrambot|preview|headless|phantom|selenium|puppeteer|playwright|curl|wget|python|node-fetch|axios|go-http|postman|lighthouse|gtmetrix)/i;
@@ -88,8 +88,8 @@ export default async function handler(req, res) {
     if (!page && preview_theme) {
       page = {
         slug: 'preview',
-        channel_title: req.query.title || 'KING REJIYA',
-        dp_url: req.query.dp || 'https://ui-avatars.com/api/?name=KR&background=1d4ed8&color=fff&size=256&bold=true',
+        channel_title: req.query.title || 'ZIYA MALIK',
+        dp_url: req.query.dp || 'https://ui-avatars.com/api/?name=ZM&background=1d4ed8&color=fff&size=256&bold=true',
         theme_id: Number(preview_theme) || 1,
         is_active: true,
         pixel_id: ''
@@ -308,6 +308,7 @@ export default async function handler(req, res) {
     const safeTitle = String(page.channel_title || 'Telegram Channel');
     const fallbackAvatar = `https://ui-avatars.com/api/?name=${encodeURIComponent(safeTitle)}&background=1d4ed8&color=fff&bold=true&size=256`;
     const dpSrc = liveDpUrl || fallbackAvatar;
+    const isGridTheme = activeThemeId === 15 || activeThemeId === 39;
 
     let topHeaderHtml = '';
     let heroMediaHtml = '';
@@ -331,8 +332,8 @@ export default async function handler(req, res) {
       </div>`;
       customTitleHtml = '';
       extraBodyHtml = `<div class="stack-pills">
-        <div class="sp-item">🚀 Live Updates & Daily Insights</div>
-        <div class="sp-item">🔒 Safe & Private Telegram Group</div>
+        <div class="sp-item">🚀 Live Updates &amp; Daily Insights</div>
+        <div class="sp-item">🔒 Safe &amp; Private Telegram Group</div>
         <div class="sp-item">⭐ 4.9 Rated Active Community</div>
       </div>`;
     } else if (t.layout === 'hero-banner') {
@@ -349,7 +350,7 @@ export default async function handler(req, res) {
         <div class="dp-box xs corner-dp ${t.dpAnim}"><img src="${dpSrc}" onerror="this.src='${fallbackAvatar}'"></div>
         <div class="ph-cap"><span>TELEGRAM COMMUNITY</span><h2>${safeTitle}</h2></div>
       </div>`;
-      customTitleHtml = `<p class="sub" style="margin-top:6px;">Join for daily updates, free insights & instant notifications.</p>`;
+      customTitleHtml = `<p class="sub" style="margin-top:6px;">Join for daily updates, free insights &amp; instant notifications.</p>`;
     } else if (t.layout === 'steps') {
       heroMediaHtml = `<div class="dp-box ${t.dpAnim}"><img src="${dpSrc}" onerror="this.src='${fallbackAvatar}'"><span class="verify-badge">✓</span></div>`;
       extraBodyHtml = `<div class="steps-box">
@@ -427,6 +428,7 @@ export default async function handler(req, res) {
     }
     body {
       background: ${t.bg};
+      ${isGridTheme ? 'background-size: 28px 28px, 28px 28px, cover;' : ''}
       color: ${t.text};
       display: flex;
       align-items: center;
@@ -438,11 +440,11 @@ export default async function handler(req, res) {
       max-width: 420px;
       max-height: calc(100dvh - 24px);
       background: ${t.card};
-      border: 1px solid ${t.accent}38;
+      border: 1.5px solid ${t.accent}44;
       border-radius: 28px;
       padding: 20px 18px 16px;
       text-align: center;
-      box-shadow: 0 24px 60px rgba(0,0,0,0.35);
+      box-shadow: 0 24px 60px rgba(0,0,0,0.4);
       position: relative;
       z-index: 2;
       overflow: hidden;
@@ -460,7 +462,6 @@ export default async function handler(req, res) {
     .story-top b { display: block; font-size: 14px; }
     .story-top small { color: ${t.muted}; font-size: 11px; }
 
-    /* Layout Components */
     .left-header, .right-header { display: flex; align-items: center; gap: 12px; text-align: left; margin-bottom: 14px; }
     .right-header { justify-content: space-between; }
     .left-header .dp-box, .right-header .dp-box { margin: 0; flex-shrink: 0; }
@@ -524,7 +525,6 @@ export default async function handler(req, res) {
     .film-frame.f2 { transform: translateY(-5px) scale(1.06); border-color: ${t.accent}; }
     .film-frame img { width: 100%; height: 100%; object-fit: cover; }
 
-    /* Animated DP */
     .dp-box { width: 104px; height: 104px; margin: 0 auto 12px; position: relative; border-radius: 50%; padding: 4px; background: ${t.btn}; flex-shrink: 0; }
     .dp-box.sm { width: 68px; height: 68px; padding: 3px; }
     .dp-box.xs { width: 50px; height: 50px; padding: 2.5px; }
@@ -545,7 +545,6 @@ export default async function handler(req, res) {
     .sub { font-size: 12.5px; color: ${t.muted}; line-height: 1.45; margin-bottom: 12px; }
     .trust-row { display: flex; justify-content: center; gap: 14px; font-size: 11.5px; color: ${t.muted}; margin-bottom: 12px; font-weight: 700; }
 
-    /* Bulky Eye-Catching Animated CTA Button */
     .join-btn {
       width: 100%;
       border: 2px solid rgba(255,255,255,0.28);
