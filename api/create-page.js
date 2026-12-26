@@ -95,7 +95,7 @@ export default async function handler(req, res) {
 
     return res.status(200).json({
       success: true,
-      landing_url: `https://${host}/p/${cleanSlug}?ad={{ad.name}}`,
+      landing_url: `https://${host}/${cleanSlug}?ad={{ad.name}}`,
       dashboard_url: `https://${host}/dash/${cleanSlug}`,
       dashboard_pass: dashboardPass
     });
