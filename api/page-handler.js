@@ -79,9 +79,13 @@ export default async function handler(req, res) {
       return { ok: r.ok, status: r.status, data };
     }
 
+    // Parse clean slug (supports both /channel-474 and /channel-474.ad1)
+    const rawSlug = String(slug || '').trim();
+    const activeSlug = rawSlug.includes('.') ? rawSlug.split('.')[0] : rawSlug;
+
     let page = null;
-    if (slug) {
-      const pageRes = await sbFetch(`saas_pages?slug=eq.${encodeURIComponent(slug)}&select=*`);
+    if (activeSlug) {
+      const pageRes = await sbFetch(`saas_pages?slug=eq.${encodeURIComponent(activeSlug)}&select=*`);
       page = Array.isArray(pageRes.data) ? pageRes.data[0] : null;
     }
 
@@ -115,7 +119,7 @@ export default async function handler(req, res) {
       await sbFetch('saas_requests', {
         method: 'POST',
         body: JSON.stringify([{
-          page_slug: slug,
+          page_slug: page.slug,
           ad_name: String(ad_name || 'Direct').slice(0, 120),
           user_telegram_id: uniqueViewId,
           user_full_name: '__VIEW__',
@@ -157,7 +161,7 @@ export default async function handler(req, res) {
           method: 'POST',
           headers: { 'Prefer': 'return=minimal' },
           body: JSON.stringify([{
-            page_slug: slug,
+            page_slug: page.slug,
             ad_name: adName.slice(0, 120),
             user_telegram_id: user.id,
             user_full_name: [user.first_name, user.last_name].filter(Boolean).join(' '),
@@ -177,7 +181,7 @@ export default async function handler(req, res) {
           if (clickMeta.ua) userData.client_user_agent = clickMeta.ua;
 
           const nowSec = Math.floor(Date.now() / 1000);
-          const sourceUrl = clickMeta.source_url || `https://${req.headers.host}/p/${slug}`;
+          const sourceUrl = clickMeta.source_url || `https://${req.headers.host}/${page.slug}`;
 
           try {
             await fetch(`https://graph.facebook.com/v19.0/${String(page.pixel_id).trim()}/events?access_token=${String(page.capi_token).trim()}`, {
@@ -188,7 +192,7 @@ export default async function handler(req, res) {
                   {
                     event_name: 'Subscribe',
                     event_time: nowSec,
-                    event_id: `sub_${slug}_${user.id}`,
+                    event_id: `sub_${page.slug}_${user.id}`,
                     action_source: 'website',
                     event_source_url: sourceUrl,
                     user_data: userData,
@@ -197,7 +201,7 @@ export default async function handler(req, res) {
                   {
                     event_name: 'Lead',
                     event_time: nowSec,
-                    event_id: `lead_${slug}_${user.id}`,
+                    event_id: `lead_${page.slug}_${user.id}`,
                     action_source: 'website',
                     event_source_url: sourceUrl,
                     user_data: userData,
@@ -242,7 +246,7 @@ export default async function handler(req, res) {
             method: 'POST',
             body: JSON.stringify([{
               clk_key: clkKey,
-              page_slug: slug,
+              page_slug: page.slug,
               ad_name: fullAdName.slice(0, 120),
               fbp: fbp || '',
               fbc: fbc || '',
@@ -624,8 +628,8 @@ export default async function handler(req, res) {
     function buildAdName() {
       const src = getParam('utm_source');
       const camp = getParam('utm_campaign');
-      const cont = getParam('utm_content') || getParam('ad_name');
-      const parts = [src, camp, cont].filter(Boolean);
+      const ad = getParam('ad') || getParam('utm_content') || getParam('ad_name');
+      const parts = [src, camp, ad].filter(Boolean);
       return parts.length ? parts.join('::') : 'Direct';
     }
 
