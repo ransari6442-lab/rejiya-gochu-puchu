@@ -52,25 +52,46 @@
       background: linear-gradient(90deg, #ec4899 0%, #8b5cf6 50%, #06b6d4 100%);
       color: #fff; font-size: 18px; font-weight: 800; cursor: pointer;
     }
-    #themeSection { width: 100%; max-width: 1050px; margin-top: 36px; display: none; }
+    #themeSection { width: 100%; max-width: 1180px; margin-top: 36px; display: none; }
     .sec-title { text-align: center; font-size: 22px; font-weight: 800; margin-bottom: 6px; color: #38bdf8; }
     .sec-sub { text-align: center; font-size: 13px; color: #94a3b8; margin-bottom: 22px; }
-    .themes-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; }
+    .themes-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 18px; }
     .phone-card {
-      border-radius: 26px; padding: 22px 14px; text-align: center;
+      border-radius: 26px; padding: 20px 14px; text-align: center;
       border: 3px solid transparent; cursor: pointer; position: relative;
       box-shadow: 0 12px 30px rgba(0,0,0,0.5);
+      transition: transform 0.15s ease, border-color 0.15s ease;
     }
-    .phone-card.selected { border-color: #22c55e; box-shadow: 0 0 25px rgba(34, 197, 94, 0.6); }
+    .phone-card:hover { transform: translateY(-3px); }
+    .phone-card.selected { border-color: #22c55e; box-shadow: 0 0 25px rgba(34, 197, 94, 0.65); }
     .phone-card .tag {
-      position: absolute; top: 10px; right: 12px; font-size: 10px;
-      background: rgba(0,0,0,0.55); color: #fff; padding: 3px 8px; border-radius: 10px;
+      position: absolute; top: 10px; right: 12px; font-size: 10px; font-weight: 700;
+      background: rgba(0,0,0,0.62); color: #fff; padding: 3px 8px; border-radius: 10px;
     }
-    .p-dp { width: 76px; height: 76px; border-radius: 50%; margin: 10px auto 12px; object-fit: cover; border: 2.5px solid #fff; }
-    .p-title { font-size: 16px; font-weight: 800; margin-bottom: 6px; }
-    .p-desc { font-size: 11px; opacity: 0.8; margin-bottom: 14px; }
-    .p-btn { display: inline-block; width: 90%; padding: 10px; border-radius: 30px; font-size: 12px; font-weight: 700; color: #fff; }
-    .variant-label { text-align: center; margin-top: 8px; font-size: 13px; font-weight: 700; color: #e2e8f0; }
+    .phone-card .layout-tag {
+      position: absolute; top: 10px; left: 12px; font-size: 9px; font-weight: 800;
+      background: rgba(255,255,255,0.18); color: #fff; padding: 3px 7px; border-radius: 8px;
+      text-transform: uppercase; backdrop-filter: blur(4px);
+    }
+    .p-dp {
+      width: 72px; height: 72px; border-radius: 50%; margin: 22px auto 10px;
+      object-fit: cover; border: 3px solid #fff; display: block;
+    }
+    .p-title { font-size: 15px; font-weight: 800; margin-bottom: 4px; }
+    .p-desc { font-size: 11px; opacity: 0.85; margin-bottom: 12px; }
+    .p-btn {
+      display: inline-block; width: 92%; padding: 11px 10px; border-radius: 16px;
+      font-size: 12px; font-weight: 800; color: #fff; text-transform: uppercase;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.3);
+    }
+    .preview-link {
+      display: inline-block; margin-top: 10px; padding: 5px 12px;
+      border-radius: 12px; font-size: 11px; font-weight: 700;
+      background: rgba(0,0,0,0.45); color: #fff; text-decoration: none;
+      border: 1px solid rgba(255,255,255,0.22);
+    }
+    .preview-link:hover { background: rgba(0,0,0,0.75); }
+    .variant-label { text-align: center; margin-top: 8px; font-size: 12.5px; font-weight: 700; color: #e2e8f0; }
 
     #resultBox {
       width: 100%; max-width: 520px; margin-top: 30px; display: none;
@@ -84,6 +105,7 @@
       background: #1e293b; color: #38bdf8; font-size: 13px; font-weight: 600;
     }
     .copy-btn { padding: 10px 14px; border-radius: 10px; border: none; background: #22c55e; color: #052e16; font-weight: 800; cursor: pointer; }
+    .brand-foot { margin-top: 32px; font-size: 11.5px; color: #94a3b8; opacity: 0.75; }
   </style>
 </head>
 <body>
@@ -118,11 +140,11 @@
   </div>
 
   <div id="themeSection">
-    <div class="sec-title">✨ Apni Pasand ki Theme Select Karein (8 Variants)</div>
-    <div class="sec-sub">Channel DP aur Naam automatically fetch ho chuka hai — kisi ek card par click karein</div>
+    <div class="sec-title">✨ Apni Pasand ki Theme Select Karein (40 Variants)</div>
+    <div class="sec-sub">Channel DP aur Naam automatically fetch ho chuka hai — kisi ek card par click karein ya Live Preview dekhein</div>
     <div class="themes-grid" id="themesGrid"></div>
-    <div style="max-width:440px;margin:26px auto 0;">
-      <button id="finalBtn" class="btn-neon" onclick="finalGenerate()">🚀 Generate Automatic Link & Dashboard</button>
+    <div style="max-width:440px;margin:28px auto 0;">
+      <button id="finalBtn" class="btn-neon" onclick="finalGenerate()">🚀 Generate Automatic Link &amp; Dashboard</button>
     </div>
   </div>
 
@@ -136,7 +158,7 @@
       </div>
     </div>
     <div class="res-item">
-      <label>2️⃣ Private Analytics Dashboard Link (Requests & Ad Report):</label>
+      <label>2️⃣ Private Analytics Dashboard Link (Requests &amp; Ad Report):</label>
       <div class="copy-row">
         <input type="text" id="outDash" readonly>
         <button class="copy-btn" onclick="copyText('outDash')">Copy</button>
@@ -151,19 +173,60 @@
     </div>
   </div>
 
+  <div class="brand-foot">Landing Page Created by Rojieads</div>
+
   <script>
     let fetchedChannel = null;
     let selectedTheme = 1;
 
     const THEME_STYLES = [
-      { id: 1, label: 'Variant 1: Modern Red', bg: 'radial-gradient(circle at top, #5c0a14, #0d0204)', btn: '#e11d48', text: '#fff', ring: '#ff2a4b' },
-      { id: 2, label: 'Variant 2: Cyberpunk', bg: 'linear-gradient(135deg, #090418, #2e1065)', btn: 'linear-gradient(90deg,#ff007f,#7928ca)', text: '#fff', ring: '#00f3ff' },
-      { id: 3, label: 'Variant 3: Gold & Emerald', bg: 'radial-gradient(circle at top, #064e3b, #021c15)', btn: '#d97706', text: '#fef3c7', ring: '#fbbf24' },
-      { id: 4, label: 'Variant 4: Earthy', bg: 'linear-gradient(180deg, #e7e5d8, #d6d3c0)', btn: '#586144', text: '#283618', ring: '#6b705c' },
-      { id: 5, label: 'Variant 5: Glassmorphism', bg: 'linear-gradient(135deg, #4f46e5, #9333ea, #0284c7)', btn: 'rgba(255,255,255,0.3)', text: '#fff', ring: '#fff' },
-      { id: 6, label: 'Variant 6: Abstract Art', bg: 'radial-gradient(circle at top right, #9a3412, #18181b)', btn: '#ea580c', text: '#fff7ed', ring: '#fb923c' },
-      { id: 7, label: 'Variant 7: Cosmic', bg: 'radial-gradient(ellipse at bottom, #1e1b4b, #030712)', btn: '#0284c7', text: '#f8fafc', ring: '#38bdf8' },
-      { id: 8, label: 'Variant 8: Pastel', bg: 'linear-gradient(135deg, #fbcfe8, #fef08a, #bae6fd)', btn: '#fb7185', text: '#1e293b', ring: '#f472b6' }
+      // 1-8: Featured Layouts
+      { id: 1,  label: '1. Left-DP Crimson Split',   layout: 'left-dp',     bg: 'linear-gradient(180deg, #1a050a 0%, #090306 100%)', btn: 'linear-gradient(90deg, #e11d48, #be123c)', text: '#ffffff', ring: '#f43f5e' },
+      { id: 2,  label: '2. Right-DP Gold VIP',       layout: 'split-right', bg: 'radial-gradient(circle at top right, #2e1f05, #090702 80%)', btn: 'linear-gradient(90deg, #f59e0b, #d97706)', text: '#fef3c7', ring: '#f59e0b' },
+      { id: 3,  label: '3. Banner Review Card',      layout: 'hero-banner', bg: '#090d16', btn: 'linear-gradient(90deg, #f43f5e, #e11d48)', text: '#f8fafc', ring: '#f43f5e' },
+      { id: 4,  label: '4. Cyber Minimal Purple',    layout: 'cyber-min',   bg: 'linear-gradient(135deg, #0b0618 0%, #160c2e 100%)', btn: 'linear-gradient(90deg, #8b5cf6, #06b6d4)', text: '#ffffff', ring: '#a855f7' },
+      { id: 5,  label: '5. Photo Hero Coral',        layout: 'photo-hero',  bg: '#0c0a09', btn: 'linear-gradient(90deg, #fb7185, #e11d48)', text: '#fafaf9', ring: '#fb7185' },
+      { id: 6,  label: '6. 3-Step Emerald Flow',     layout: 'steps',       bg: 'radial-gradient(circle at top, #052e22, #020c09 85%)', btn: 'linear-gradient(90deg, #10b981, #059669)', text: '#ecfdf5', ring: '#10b981' },
+      { id: 7,  label: '7. VIP Stats Gold Grid',     layout: 'stats-grid',  bg: 'radial-gradient(circle at top, #271b06, #070502 85%)', btn: 'linear-gradient(90deg, #eab308, #ca8a04)', text: '#fef9c3', ring: '#eab308' },
+      { id: 8,  label: '8. Live Social Feed Blue',   layout: 'social-feed', bg: 'linear-gradient(180deg, #071022 0%, #03060d 100%)', btn: 'linear-gradient(90deg, #3b82f6, #6366f1)', text: '#f0f9ff', ring: '#3b82f6' },
+
+      // 9-20: Dark Luxury, Neon & Cyberpunk
+      { id: 9,  label: '9. Obsidian Gold',           layout: 'vip',         bg: 'radial-gradient(circle at top, #291d05, #090702 85%)', btn: 'linear-gradient(90deg, #f59e0b, #b45309)', text: '#fef3c7', ring: '#f59e0b' },
+      { id: 10, label: '10. Royal Crimson VIP',      layout: 'left-dp',     bg: 'radial-gradient(circle at top, #4c0519, #0f0206 85%)', btn: 'linear-gradient(90deg, #e11d48, #9f1239)', text: '#fff1f2', ring: '#fb7185' },
+      { id: 11, label: '11. Carbon Emerald',         layout: 'stats-grid',  bg: 'radial-gradient(circle at top, #064e3b, #02140e 85%)', btn: 'linear-gradient(90deg, #10b981, #047857)', text: '#ecfdf5', ring: '#10b981' },
+      { id: 12, label: '12. Midnight Sapphire',      layout: 'story',       bg: '#050814', btn: 'linear-gradient(90deg, #2563eb, #0ea5e9)', text: '#ffffff', ring: '#3b82f6' },
+      { id: 13, label: '13. Rose Gold Velvet',       layout: 'photo-hero',  bg: 'linear-gradient(135deg, #2d121a 0%, #0f0609 100%)', btn: 'linear-gradient(90deg, #ec4899, #be185d)', text: '#ffe4e6', ring: '#f472b6' },
+      { id: 14, label: '14. Smoked Bronze',          layout: 'split-right', bg: 'radial-gradient(circle at top, #3b1d0c, #0f0703 85%)', btn: 'linear-gradient(90deg, #f97316, #c2410c)', text: '#ffedd5', ring: '#f97316' },
+      { id: 15, label: '15. Cyan Matrix HUD',        layout: 'cyber-min',   bg: 'linear-gradient(135deg, #02181c 0%, #040d12 100%)', btn: 'linear-gradient(90deg, #06b6d4, #0284c7)', text: '#ecfeff', ring: '#06b6d4' },
+      { id: 16, label: '16. Synthwave Neon',         layout: 'film',        bg: 'linear-gradient(135deg, #16042b 0%, #090212 100%)', btn: 'linear-gradient(90deg, #ff007f, #7928ca)', text: '#fdf4ff', ring: '#d946ef' },
+      { id: 17, label: '17. Toxic Lime Gaming',      layout: 'steps',       bg: 'radial-gradient(circle at top, #1a2e05, #060a02 85%)', btn: 'linear-gradient(90deg, #84cc16, #4d7c0f)', text: '#f7fee7', ring: '#84cc16' },
+      { id: 18, label: '18. Hot Magenta Arcade',     layout: 'hero-banner', bg: 'linear-gradient(135deg, #3b0724 0%, #12020b 100%)', btn: 'linear-gradient(90deg, #ec4899, #db2777)', text: '#fdf2f8', ring: '#ec4899' },
+      { id: 19, label: '19. Plasma Glitch Violet',   layout: 'social-feed', bg: 'linear-gradient(135deg, #2e1065, #0f0524)', btn: 'linear-gradient(90deg, #9333ea, #6366f1)', text: '#f5f3ff', ring: '#a855f7' },
+      { id: 20, label: '20. Inferno Lava Orange',    layout: 'pulse',       bg: 'radial-gradient(circle at top, #431407, #0c0401 85%)', btn: 'linear-gradient(90deg, #f97316, #dc2626)', text: '#fff7ed', ring: '#f97316' },
+
+      // 21-30: Glassmorphism, Aurora & Clean Light
+      { id: 21, label: '21. Arctic Frost Glass',     layout: 'lock',        bg: 'linear-gradient(135deg, #0c4a6e, #082f49)', btn: 'linear-gradient(90deg, #0ea5e9, #0284c7)', text: '#f0f9ff', ring: '#38bdf8' },
+      { id: 22, label: '22. Ocean Teal Mesh',        layout: 'sheet',       bg: 'linear-gradient(135deg, #134e4a, #042f2e)', btn: 'linear-gradient(90deg, #14b8a6, #0d9488)', text: '#f0fdfa', ring: '#14b8a6' },
+      { id: 23, label: '23. Solar Flare Gold',       layout: 'paper',       bg: '#fffbeb', btn: 'linear-gradient(90deg, #f59e0b, #b45309)', text: '#451a03', ring: '#d97706' },
+      { id: 24, label: '24. PixelVIP Maroon',        layout: 'vip',         bg: 'linear-gradient(180deg, #fff5f7 0%, #fce7f3 100%)', btn: 'linear-gradient(90deg, #881337, #be123c)', text: '#2a0813', ring: '#881337' },
+      { id: 25, label: '25. PixelSheet Clean Blue',  layout: 'sheet',       bg: '#eff6ff', btn: 'linear-gradient(90deg, #1d4ed8, #3b82f6)', text: '#0f172a', ring: '#2563eb' },
+      { id: 26, label: '26. Mint Fresh Pro',         layout: 'left-dp',     bg: '#ecfdf5', btn: 'linear-gradient(90deg, #10b981, #047857)', text: '#064e3b', ring: '#059669' },
+      { id: 27, label: '27. Lavender Mist',          layout: 'split-right', bg: 'linear-gradient(135deg, #f3e8ff, #e9d5ff)', btn: 'linear-gradient(90deg, #9333ea, #7e22ce)', text: '#3b0764', ring: '#9333ea' },
+      { id: 28, label: '28. Coral Berry Light',      layout: 'hero-banner', bg: 'linear-gradient(180deg, #fff1f2 0%, #ffe4e6 100%)', btn: 'linear-gradient(90deg, #fb7185, #e11d48)', text: '#1f2937', ring: '#f43f5e' },
+      { id: 29, label: '29. Nordic Snow Minimal',    layout: 'steps',       bg: '#f8fafc', btn: 'linear-gradient(90deg, #0284c7, #2563eb)', text: '#0f172a', ring: '#0284c7' },
+      { id: 30, label: '30. Twilight Indigo',        layout: 'lock',        bg: 'linear-gradient(135deg, #1e1b4b, #0f172a)', btn: 'linear-gradient(90deg, #6366f1, #4f46e5)', text: '#eef2ff', ring: '#6366f1' },
+
+      // 31-40: Cosmic, Nature, Artistic & Special FX
+      { id: 31, label: '31. Deep Nebula Cosmic',     layout: 'story',       bg: 'radial-gradient(circle at top, #312e81, #030712 85%)', btn: 'linear-gradient(90deg, #6366f1, #a855f7)', text: '#f8fafc', ring: '#818cf8' },
+      { id: 32, label: '32. Solar Eclipse Amber',    layout: 'stats-grid',  bg: 'radial-gradient(circle at top, #451a03, #090301 85%)', btn: 'linear-gradient(90deg, #f59e0b, #ea580c)', text: '#fef3c7', ring: '#f59e0b' },
+      { id: 33, label: '33. Aurora Sky Green',       layout: 'social-feed', bg: 'linear-gradient(135deg, #064e3b, #0f172a)', btn: 'linear-gradient(90deg, #10b981, #0ea5e9)', text: '#ecfdf5', ring: '#34d399' },
+      { id: 34, label: '34. Forest Moss Dark',       layout: 'photo-hero',  bg: 'linear-gradient(180deg, #14281d 0%, #060e0a 100%)', btn: 'linear-gradient(90deg, #22c55e, #15803d)', text: '#ecfdf5', ring: '#22c55e' },
+      { id: 35, label: '35. Desert Rose Clay',       layout: 'left-dp',     bg: 'linear-gradient(180deg, #3b1c1f 0%, #160a0b 100%)', btn: 'linear-gradient(90deg, #e11d48, #be123c)', text: '#ffe4e6', ring: '#fb7185' },
+      { id: 36, label: '36. Dark Obsidian Pro',      layout: 'paper',       bg: '#09090b', btn: 'linear-gradient(90deg, #0284c7, #2563eb)', text: '#fafafa', ring: '#38bdf8' },
+      { id: 37, label: '37. Marble & Gold Leaf',     layout: 'vip',         bg: 'linear-gradient(135deg, #111827 0%, #030712 100%)', btn: 'linear-gradient(90deg, #d97706, #92400e)', text: '#fef9c3', ring: '#d97706' },
+      { id: 38, label: '38. Crimson Midnight Film',  layout: 'film',        bg: '#120307', btn: 'linear-gradient(90deg, #f43f5e, #9f1239)', text: '#ffffff', ring: '#f43f5e' },
+      { id: 39, label: '39. Quantum Blue Grid',      layout: 'cyber-min',   bg: 'linear-gradient(135deg, #0a192f 0%, #020c1b 100%)', btn: 'linear-gradient(90deg, #0ea5e9, #2563eb)', text: '#e6f1ff', ring: '#38bdf8' },
+      { id: 40, label: '40. Ultraviolet Prism',      layout: 'split-right', bg: 'linear-gradient(135deg, #2e0249 0%, #090112 100%)', btn: 'linear-gradient(90deg, #a855f7, #ec4899)', text: '#faf5ff', ring: '#c084fc' }
     ];
 
     async function fetchThemes() {
@@ -198,17 +261,25 @@
 
     function renderThemes() {
       const grid = document.getElementById('themesGrid');
+      const titleEnc = encodeURIComponent(fetchedChannel.title || 'Channel');
+      const dpEnc = encodeURIComponent(fetchedChannel.dp_url || '');
+
       grid.innerHTML = THEME_STYLES.map(t => `
         <div>
           <div class="phone-card ${selectedTheme === t.id ? 'selected' : ''}"
                style="background:${t.bg}; color:${t.text};"
                onclick="selectTheme(${t.id})">
-            <span class="tag">${selectedTheme === t.id ? '✓ Selected' : 'Click to Choose'}</span>
+            <span class="layout-tag">${t.layout}</span>
+            <span class="tag">${selectedTheme === t.id ? '✓ Selected' : 'Select'}</span>
             <img class="p-dp" src="${fetchedChannel.dp_url}" style="border-color:${t.ring};">
-            <div style="font-size:9px;letter-spacing:1.5px;opacity:0.75;">OFFICIAL CHANNEL</div>
+            <div style="font-size:9px;letter-spacing:1.3px;opacity:0.78;">OFFICIAL CHANNEL</div>
             <div class="p-title">${fetchedChannel.title}</div>
-            <div class="p-desc">Join for exclusive updates & daily alerts</div>
-            <div class="p-btn" style="background:${t.btn};">✈ Join the Channel →</div>
+            <div class="p-desc">Telegram Premium Access</div>
+            <div class="p-btn" style="background:${t.btn};">✈ Join Channel →</div>
+            <a class="preview-link"
+               href="/api/page-handler?preview_theme=${t.id}&title=${titleEnc}&dp=${dpEnc}"
+               target="_blank"
+               onclick="event.stopPropagation();">👁 Live Preview</a>
           </div>
           <div class="variant-label">${t.label}</div>
         </div>
