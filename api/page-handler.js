@@ -592,7 +592,8 @@ export default async function handler(req, res) {
     .btnShine { animation: btnPop 1.9s infinite; }
 
     .foot { margin-top: 12px; font-size: 11px; color: ${t.muted}; opacity: 0.9; font-weight: 600; }
-    .brand-credit { margin-top: 6px; font-size: 10.5px; color: ${t.muted}; opacity: 0.72; letter-spacing: 0.3px; font-weight: 700; }
+    .brand-credit { margin-top: 8px; font-size: 11.5px; color: ${t.muted}; opacity: 0.9; letter-spacing: 0.3px; font-weight: 700; }
+    .brand-credit a { color: inherit; text-decoration: none; border-bottom: 1px dashed currentColor; padding-bottom: 2px; display: inline-flex; align-items: center; gap: 5px; }
   </style>
 </head>
 <body>
@@ -605,7 +606,12 @@ export default async function handler(req, res) {
     <div class="trust-row"><span>✅ Verified</span><span>⚡ 1-Tap Join</span><span>🆓 Free</span></div>
     <button id="joinBtn" class="join-btn ${t.btnAnim}" onclick="handleJoin()">✈ JOIN TELEGRAM CHANNEL →</button>
     <div class="foot">Status: Ready • Opens directly in Telegram</div>
-    <div class="brand-credit">Landing Page Created by Rojieads</div>
+    <div class="brand-credit">
+      <a href="https://t.me/+RHUNhgUJqEw3MWE1" target="_blank" rel="noopener noreferrer">
+        <span>AD SETUP ROJIEADS</span>
+        <span style="font-size:13px;">✈️</span>
+      </a>
+    </div>
   </div>
 
   <script>
