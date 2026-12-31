@@ -125,13 +125,16 @@ export default async function handler(req, res) {
         return res.status(200).json({ ok: true, revoked, totalChecked: list.length });
       }
 
-      // Direct filtered query without order=created_at.desc so missing column never causes 0 results
-      const [reqRes, clkRes] = await Promise.all([
-        sbFetch(`saas_requests?page_slug=eq.${encodeURIComponent(targetSlug)}&select=*&limit=1000`),
-        sbFetch(`saas_clicks?page_slug=eq.${encodeURIComponent(targetSlug)}&select=*&limit=1000`).catch(() => ({ data: [] }))
+      // Fetch Joins and Views separately so high ad views do not hide join requests
+      const [joinsRes, viewsRes, clkRes] = await Promise.all([
+        sbFetch(`saas_requests?page_slug=eq.${encodeURIComponent(targetSlug)}&user_full_name=neq.__VIEW__&select=*&limit=5000`),
+        sbFetch(`saas_requests?page_slug=eq.${encodeURIComponent(targetSlug)}&user_full_name=eq.__VIEW__&select=*&limit=5000`),
+        sbFetch(`saas_clicks?page_slug=eq.${encodeURIComponent(targetSlug)}&select=*&limit=5000`).catch(() => ({ data: [] }))
       ]);
 
-      const rows = Array.isArray(reqRes.data) ? reqRes.data : [];
+      const joinRows = Array.isArray(joinsRes.data) ? joinsRes.data : [];
+      const viewRows = Array.isArray(viewsRes.data) ? viewsRes.data : [];
+      const rows = [...joinRows, ...viewRows];
       const clicks = Array.isArray(clkRes.data) ? clkRes.data : [];
 
       const events = rows.map(r => {
