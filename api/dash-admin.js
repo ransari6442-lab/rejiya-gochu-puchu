@@ -125,11 +125,11 @@ export default async function handler(req, res) {
         return res.status(200).json({ ok: true, revoked, totalChecked: list.length });
       }
 
-      // Fetch Joins and Views separately so high ad views do not hide join requests
+      // Order by joined_at.desc (actual column name in saas_requests) so newest joins/views load first
       const [joinsRes, viewsRes, clkRes] = await Promise.all([
-        sbFetch(`saas_requests?page_slug=eq.${encodeURIComponent(targetSlug)}&user_full_name=neq.__VIEW__&select=*&limit=5000`),
-        sbFetch(`saas_requests?page_slug=eq.${encodeURIComponent(targetSlug)}&user_full_name=eq.__VIEW__&select=*&limit=5000`),
-        sbFetch(`saas_clicks?page_slug=eq.${encodeURIComponent(targetSlug)}&select=*&limit=5000`).catch(() => ({ data: [] }))
+        sbFetch(`saas_requests?page_slug=eq.${encodeURIComponent(targetSlug)}&user_full_name=neq.__VIEW__&select=*&order=joined_at.desc&limit=1000`),
+        sbFetch(`saas_requests?page_slug=eq.${encodeURIComponent(targetSlug)}&user_full_name=eq.__VIEW__&select=*&order=joined_at.desc&limit=1000`),
+        sbFetch(`saas_clicks?page_slug=eq.${encodeURIComponent(targetSlug)}&select=*&order=created_at.desc&limit=1000`).catch(() => ({ data: [] }))
       ]);
 
       const joinRows = Array.isArray(joinsRes.data) ? joinsRes.data : [];
@@ -138,7 +138,7 @@ export default async function handler(req, res) {
       const clicks = Array.isArray(clkRes.data) ? clkRes.data : [];
 
       const events = rows.map(r => {
-        const ts = r.created_at || r.joined_at || r.timestamp || new Date().toISOString();
+        const ts = r.joined_at || r.created_at || r.timestamp || new Date().toISOString();
         const rawName = r.user_full_name || r.full_name || 'Telegram User';
         const isView = rawName === '__VIEW__' || r.user_username === 'PageView';
         const parsed = parseTrackingMeta(r.ad_name || r.utm_content || r.campaign_name);
